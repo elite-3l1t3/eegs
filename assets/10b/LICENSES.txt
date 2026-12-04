@@ -1,0 +1,9 @@
+10bangi (eegs.blog/10bangi) uses these third-party files:
+
+- ort.wasm.bundle.min.mjs, ort-wasm-simd-threaded.wasm
+  ONNX Runtime Web 1.23.2, Copyright (c) Microsoft Corporation. MIT License.
+  https://github.com/microsoft/onnxruntime
+
+- yunet.onnx (face_detection_yunet_2023mar.onnx)
+  YuNet face detector from OpenCV Zoo, Copyright (c) Shiqi Yu and contributors. MIT License.
+  https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet
