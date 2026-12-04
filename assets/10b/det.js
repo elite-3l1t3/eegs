@@ -103,7 +103,13 @@ onmessage = e => {
       } else if (m.t === 'det') {
         await init();
         const t0 = performance.now();
-        const boxes = await detect(m.id, m.bmp, m.maxW || T, !!m.whole);
+        let src = m.bmp;
+        if (m.rot) { // камер доошоо харсан: 180° эргүүлээд хайна
+          const o = new OffscreenCanvas(src.width, src.height), g = o.getContext('2d');
+          g.translate(o.width, o.height); g.rotate(Math.PI); g.drawImage(src, 0, 0); src.close();
+          src = await createImageBitmap(o);
+        }
+        const boxes = await detect(m.id, src, m.maxW || T, !!m.whole);
         postMessage({ t: 'res', id: m.id, boxes, ms: Math.round(performance.now() - t0) });
       }
     } catch (err) {

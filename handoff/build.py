@@ -303,7 +303,7 @@ w('404.html',P404)
 # ---------------- 10bangi: ангийн суудал солих апп (eegs.blog/10bangi) ----------------
 # Тусдаа бүтэн дэлгэцийн апп. Бүх зүйл assets/10b/ дотор (app.js, app.css, det.js нүүр илрүүлэгч, YuNet загвар, ONNX Runtime).
 # Хайлтад гаргахгүй (noindex), sitemap-д оруулахгүй.
-V10='20261204a'
+V10='20261204b'
 w('10bangi/index.html',f'''<!DOCTYPE html>
 <html lang="mn" data-root="../" data-v="{V10}">
 <head>
@@ -312,13 +312,13 @@ w('10bangi/index.html',f'''<!DOCTYPE html>
 <title>10Б анги · Суудал солих | ELITE GAME$</title>
 <meta name="description" content="10Б ангийн суудал солих хэрэгсэл: камераар сурагчдыг бүртгээд суудлыг санамсаргүйгээр хуваарилна.">
 <meta name="robots" content="noindex,nofollow">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#050b16">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#fff3d6">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/10b/app.css?v={V10}">
 </head>
 <body>
