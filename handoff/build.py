@@ -303,7 +303,7 @@ w('404.html',P404)
 # ---------------- 10bangi: ангийн суудал солих апп (eegs.blog/10bangi) ----------------
 # Тусдаа бүтэн дэлгэцийн апп. Бүх зүйл assets/10b/ дотор (app.js, app.css, det.js нүүр илрүүлэгч, YuNet загвар, ONNX Runtime).
 # Хайлтад гаргахгүй (noindex), sitemap-д оруулахгүй.
-V10='20261204b'
+V10='20261204c'
 w('10bangi/index.html',f'''<!DOCTYPE html>
 <html lang="mn" data-root="../" data-v="{V10}">
 <head>
