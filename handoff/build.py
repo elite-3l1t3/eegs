@@ -9,7 +9,7 @@ def t(m,e):
     if k in EN and EN[k]!=e:raise SystemExit(f'Translation conflict for {k!r}: {EN[k]!r} vs {e!r}')
     EN[k]=e;return m
 def a(s):return html.escape(s,quote=True)
-ROB='https://www.roblox.com/communities/35654822/ELITE-GAME';DISC='https://discord.gg/s7nmDDhu8E';TT='https://www.tiktok.com/@devnamedelite'
+ROB='https://www.roblox.com/communities/35654822/ELITE-GAME';DISC='https://discord.gg/ZBSH9xQkv4';TT='https://www.tiktok.com/@devnamedelite'
 OGI=D+'assets/img/og-image.png'
 # slug = short page address (eegs.blog/mtt/), old = previous long address (still works, redirects to slug)
 # uid = Roblox universe id (used for the live numbers), pid = place id (used for links)
