@@ -300,6 +300,33 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();jump()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){s.run=0;s.over=0;draw()}});draw()})();
 </script></body></html>'''.replace('__V__',V)
 w('404.html',P404)
+# ---------------- 10bangi: ангийн суудал солих апп (eegs.blog/10bangi) ----------------
+# Тусдаа бүтэн дэлгэцийн апп. Бүх зүйл assets/10b/ дотор (app.js, app.css, det.js нүүр илрүүлэгч, YuNet загвар, ONNX Runtime).
+# Хайлтад гаргахгүй (noindex), sitemap-д оруулахгүй.
+V10='20261204a'
+w('10bangi/index.html',f'''<!DOCTYPE html>
+<html lang="mn" data-root="../" data-v="{V10}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>10Б анги · Суудал солих | ELITE GAME$</title>
+<meta name="description" content="10Б ангийн суудал солих хэрэгсэл: камераар сурагчдыг бүртгээд суудлыг санамсаргүйгээр хуваарилна.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#050b16">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/10b/app.css?v={V10}">
+</head>
+<body>
+<div id="app"><noscript><p>Энэ хэрэгсэл JavaScript асаалттай үед ажиллана.</p></noscript></div>
+<script src="../assets/10b/app.js?v={V10}"></script>
+</body>
+</html>
+''')
 # ---------------- sitemap ----------------
 import datetime
 TODAY=datetime.date.today().isoformat()
