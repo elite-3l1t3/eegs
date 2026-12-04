@@ -180,10 +180,23 @@ Privacy: photos never leave the device. Students are kept in sessionStorage, or 
 14. INVITE (eegs.blog/invite?Name) - TEAM INVITATION PAGE
 Source: handoff/invite.html (one self-contained file: CSS + JS inline). build.py copies it to invite/index.html.
 Edit handoff/invite.html, then run build.py. noindex, not in the sitemap.
-The name comes from the URL: /invite?Kaizo, /invite?name=Kaizo or /invite#Kaizo (URL-encoded Cyrillic works).
-It is cleaned and shown only via textContent (max 32 chars). No name -> "Эрхэм хөгжүүлэгч".
-Flow: sealed card with "НЭЭХ" seal -> seal bursts -> name decodes letter by letter -> letter paragraphs -> stamp
--> "Урилгыг хүлээн авах" -> member pass card + Discord / Roblox links. Tapping the letter skips the animation.
+Two teams:
+  /invite?Kaizo                 -> Development Team (default)
+  /invite?Kaizo&tester          -> Tester Team   (also ?name=Kaizo&team=tester, &qa, &test)
+  /invite?Kaizo&dev             -> Development Team
+  #Kaizo also works. URL-encoded Cyrillic works.
+The name is cleaned and shown only via textContent (max 32 chars). No name -> "Эрхэм хөгжүүлэгч" / "Эрхэм тестер".
+Team texts live in TEAMS{dev,tester} in the script. The dev letter is the owner's exact wording; the tester letter is the
+same letter adapted for testers.
+Flow:
+  1. Sealed card with "НЭЭХ" seal -> seal bursts -> the name decodes letter by letter -> letter paragraphs -> stamp.
+  2. "Урилгыг хүлээн авах" -> membership terms (TERMS{dev,tester}, versions DEV-1.0 / QA-1.0).
+     The checkboxes and signature unlock only after the terms box is scrolled to the end.
+     3 checkboxes + typed signature are required. "Татгалзах" shows a polite decline screen.
+  3. "Зөвшөөрч, багт нэгдэх" -> member pass card + confirmation text (name, signature, terms version, time, reference code)
+     with a copy button and the Discord link.
+  Tapping the letter skips the opening animation.
+Nothing is sent or stored anywhere (no server). Membership is confirmed when the person pastes the confirmation in Discord.
+The reference code is only a label to find the message, not a security check.
+When the terms change, bump the version (DEV-x / QA-x) and the "Хүчин төгөлдөр болсон" date in the HTML.
 Sound is WebAudio (no files), mute button top right (localStorage eg-inv-mute). prefers-reduced-motion shows it all at once.
-Accepting does NOT send anything anywhere; the page tells the person to reply on Discord.
-The letter text is the owner's wording; keep it as given.
