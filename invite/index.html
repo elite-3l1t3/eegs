@@ -44,6 +44,7 @@ a{color:var(--c2)}
 /* дээд мөр */
 .top{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 14px) clamp(14px,3vw,28px) 14px;pointer-events:none}
 .top>*{pointer-events:auto}
+.top::before{content:"";position:absolute;inset:0 0 -18px;z-index:-1;background:linear-gradient(rgba(5,11,22,.94),rgba(5,11,22,.82) 70%,transparent);pointer-events:none}
 .brand{display:flex;align-items:center;gap:10px;font:800 1.05rem var(--f);letter-spacing:.04em;color:var(--ink);text-decoration:none}
 .brand img{width:32px;height:auto}
 .ic{display:grid;place-items:center;width:44px;height:44px;border:0;background:rgba(79,195,247,.1);box-shadow:inset 0 0 0 1px rgba(79,195,247,.45);clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
@@ -133,6 +134,51 @@ a{color:var(--c2)}
 .row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 .again{margin-top:6px;border:0;background:none;color:var(--mut);font-weight:700;text-decoration:underline;text-underline-offset:4px;padding:10px}
 
+/* нөхцөл */
+.terms{display:grid;gap:16px;margin-top:40px}
+.terms .kick{text-align:left;letter-spacing:.18em}
+.terms,.pass-wrap,.declined{scroll-margin-top:96px}
+.terms h2{margin:0;font:900 clamp(1.6rem,5.2vw,2.5rem)/1.1 var(--f);background:linear-gradient(180deg,#f4fcff,var(--c2) 70%,var(--c3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.terms .lead{margin:0;color:#d3e8fa;font-size:clamp(1rem,2.4vw,1.1rem)}
+.terms .lead b{color:var(--c1)}
+.doc-meta{display:flex;flex-wrap:wrap;gap:6px 18px;font:700 .74rem var(--f);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.doc-meta b{color:var(--c1)}
+.doc-meta .rd{margin-left:auto;color:var(--c2)}
+.doc-wrap{position:relative}
+.doc{max-height:min(60vh,560px);overflow:auto;overscroll-behavior:contain;padding:22px clamp(16px,3.4vw,28px) 26px;background:rgba(5,11,22,.78);clip-path:var(--cp);box-shadow:inset 0 0 0 1px rgba(79,195,247,.32);font-size:.97rem;line-height:1.62;scrollbar-width:thin;scrollbar-color:var(--c3) transparent}
+.doc:focus-visible{outline:3px solid var(--c1);outline-offset:-3px}
+.doc .intro{margin:0 0 6px;color:var(--mut)}
+.doc h3{margin:1.5em 0 .55em;font:800 1.04rem/1.3 var(--f);color:var(--c1);letter-spacing:.02em}
+.doc h3 span{display:inline-block;min-width:1.9em;color:var(--c2)}
+.doc p.c{margin:0 0 .6em;padding-left:2.7em;text-indent:-2.7em;color:#cfe3f5}
+.doc p.c b{display:inline-block;width:2.7em;text-indent:0;color:var(--c2);font-weight:700}
+.doc p.c strong{color:var(--ink)}
+.doc .end{margin:24px 0 0;padding-top:14px;border-top:1px solid var(--ln);text-align:center;font:700 .72rem var(--f);letter-spacing:.24em;text-transform:uppercase;color:var(--mut)}
+.doc-wrap::after{content:"";position:absolute;left:1px;right:1px;bottom:0;height:56px;background:linear-gradient(transparent,rgba(5,11,22,.95));pointer-events:none;transition:opacity .3s}
+.doc-wrap.read::after{opacity:0}
+.prog{height:4px;background:rgba(79,195,247,.14)}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c2),var(--c1));transition:width .12s linear}
+.agree{display:grid;gap:12px;margin:0}
+.ck{display:flex;gap:14px;align-items:flex-start;padding:13px 15px;background:rgba(79,195,247,.06);box-shadow:inset 0 0 0 1px var(--ln);cursor:pointer;transition:background .2s,opacity .2s}
+.ck input{appearance:none;-webkit-appearance:none;flex:none;display:grid;place-items:center;width:26px;height:26px;margin:1px 0 0;border:2px solid var(--c2);background:transparent;cursor:inherit}
+.ck input:checked{background:var(--c2)}
+.ck input:checked::after{content:"";width:7px;height:13px;border:solid #031225;border-width:0 3px 3px 0;transform:translate(0,-2px) rotate(45deg)}
+.ck.off{opacity:.45;cursor:not-allowed}
+.ck:not(.off):hover{background:rgba(79,195,247,.12)}
+.ck span{color:#d3e8fa}
+.sigin{display:grid;gap:8px;margin-top:4px;font-weight:700;color:var(--c1)}
+.sigin small{color:var(--mut);font-weight:500}
+.sigin input{min-height:56px;padding:0 18px;border:0;border-bottom:2px solid var(--c2);font:italic 700 1.35rem var(--f);color:var(--ink);background:rgba(5,11,22,.75);box-shadow:inset 0 0 0 1px rgba(79,195,247,.4);border-radius:0}
+.sigin input:disabled{opacity:.45}
+.sigin input::placeholder{color:rgba(157,180,204,.45)}
+.agree .row{justify-content:flex-start;margin-top:6px}
+.agree .note{margin:0;color:var(--mut);font-size:.92rem}
+.btn:disabled{opacity:.42;cursor:not-allowed;filter:saturate(.4)}
+.btn.pri:disabled::after{display:none}
+.conf{width:min(560px,100%);margin:4px 0 0;padding:16px 18px;white-space:pre-wrap;word-break:break-word;text-align:left;background:rgba(5,11,22,.8);box-shadow:inset 0 0 0 1px rgba(79,195,247,.35);font:500 .9rem/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#d3e8fa}
+.declined{display:grid;justify-items:center;gap:12px;margin-top:40px;text-align:center}
+.declined h2{margin:0;font:900 clamp(1.4rem,4.5vw,1.9rem) var(--f)}
+.declined p{margin:0;color:var(--mut);max-width:42ch}
 @media(max-width:560px){
  .sig{gap:12px}
  .sig small{letter-spacing:.08em;font-size:.68rem}
@@ -159,7 +205,7 @@ a{color:var(--c2)}
   <p class="kick">Хувийн урилга · <b id="gateTo">ELITE GAME$</b></p>
   <h1><span>Танд урилга</span><span>ирлээ</span></h1>
   <div class="env" id="env">
-   <div class="half a"><span class="lbl">ELITE GAME$<br>DEVELOPMENT TEAM</span></div>
+   <div class="half a"><span class="lbl">ELITE GAME$<br><span id="gateTeam">DEVELOPMENT TEAM</span></span></div>
    <div class="half b"><span class="lbl r">ALBAN YOSNY<br>URILGA</span></div>
    <button class="seal" id="open" type="button" aria-label="Урилгыг нээх"><img src="/assets/img/logo-mark.webp" alt=""><span>НЭЭХ</span></button>
   </div>
@@ -172,32 +218,55 @@ a{color:var(--c2)}
  <p class="hello rv" id="hello">Сайн байна уу,</p>
  <h1 class="name" id="name"><span class="t" id="nameT"></span><span class="uline" id="uline"></span><span class="shock" id="shock"></span></h1>
  <article class="card rv" id="card">
-  <p class="rv">ELITE GAME$-ийн зүгээс таныг манай хөгжүүлэлтийн багт <mark class="big">албан ёсоор урьж байна.</mark></p>
-  <p class="rv">Бид таны ур чадвар, бүтээлийн чанарыг өндрөөр үнэлдэг бөгөөд <mark>Mongolia Troll Tower</mark> төслүүдийн хөгжүүлэлтэд таныг үнэтэй хувь нэмэр оруулна гэдэгт итгэлтэй байна.</p>
-  <p class="rv">Хэрэв та урилгыг хүлээн авбал <mark>ELITE GAME$ Development Team</mark>-ийн албан ёсны гишүүн болж, төслийн хөгжүүлэлтэд хамтран ажиллах боломжтой.</p>
+  <p class="rv" id="p1"></p>
+  <p class="rv" id="p2"></p>
+  <p class="rv" id="p3"></p>
   <p class="rv">Хамтран ажиллах сонирхолтой бол хариу мэдэгдэнэ үү.</p>
   <div class="sig rv" id="sig">
-   <p>Хүндэтгэсэн,<b>ELITE GAME$</b><small>Official Development Team</small></p>
+   <p>Хүндэтгэсэн,<b>ELITE GAME$</b><small id="sigTeam">Official Development Team</small></p>
    <div class="stamp" id="stamp" aria-hidden="true"><div><img src="/assets/img/logo-mark.webp" alt="">Official<br>invite</div></div>
   </div>
  </article>
  <div class="cta rv" id="cta">
   <button class="btn pri" id="accept" type="button">Урилгыг хүлээн авах</button>
-  <p class="note">Дарсны дараа хариугаа Discord-оор илгээнэ.</p>
+  <p class="note">Дараагийн алхамд гишүүнчлэлийн нөхцөлтэй танилцана.</p>
  </div>
+ <section class="terms" id="terms" hidden aria-labelledby="tTitle">
+  <p class="kick">Нэгдэхээс өмнө · <b>Гишүүнчлэлийн нөхцөл</b></p>
+  <h2 id="tTitle"></h2>
+  <p class="lead">Хэрэв та ELITE GAME$ <b id="tTeam"></b>-д нэгдэж байгаа бол доорх нөхцөлийг бүрэн уншиж, зөвшөөрнө үү. Нөхцөлийг эцэс хүртэл уншиж дуусаагүй бол зөвшөөрөх боломжгүй.</p>
+  <div class="doc-meta"><span>Хувилбар <b id="tVer"></b></span><span>Хүчин төгөлдөр болсон <b>2026.12.04</b></span><span class="rd" id="tRead" aria-live="polite">Уншсан 0%</span></div>
+  <div class="doc-wrap" id="docWrap"><div class="doc" id="doc" tabindex="0" role="document" aria-label="Гишүүнчлэлийн нөхцөл"></div></div>
+  <div class="prog" aria-hidden="true"><i id="prog"></i></div>
+  <form class="agree" id="agree" novalidate>
+   <label class="ck off"><input type="checkbox" id="c1" disabled><span>Би дээрх нөхцөлийг бүрэн уншиж ойлгосон бөгөөд бүх заалтыг зөвшөөрч байна.</span></label>
+   <label class="ck off"><input type="checkbox" id="c2" disabled><span>Нууцлал (2-р зүйл) болон <span id="c2b">оюуны өмч (3-р зүйл)</span>-ийн заалтыг ойлгосон. Багаас гарсан ч нууцлалын үүрэг хүчинтэй хэвээр үлдэнэ.</span></label>
+   <label class="ck off"><input type="checkbox" id="c3" disabled><span>Би 13-аас дээш настай. 18 нас хүрээгүй бол энэ багт нэгдэж байгаагаа эцэг эх эсвэл асран хамгаалагчдаа мэдэгдсэн.</span></label>
+   <label class="sigin">Гарын үсэг <small>Roblox нэр эсвэл бүтэн нэрээ бичнэ үү</small><input id="sign" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" disabled></label>
+   <div class="row"><button class="btn pri" id="agreeBtn" type="submit" disabled>Зөвшөөрч, багт нэгдэх</button><button class="btn" id="decline" type="button">Татгалзах</button></div>
+   <p class="note" id="agreeNote" aria-live="polite">Нөхцөлийг доош гүйлгэн эцэс хүртэл уншина уу.</p>
+  </form>
+ </section>
+ <section class="declined" id="declined" hidden>
+  <h2>Ойлголоо</h2>
+  <p>Та урилгаас татгалзлаа. Бодлоо өөрчилбөл энэ холбоосоор хүссэн үедээ эргэн орж болно.</p>
+  <button class="btn" id="back" type="button">Нөхцөл рүү буцах</button>
+ </section>
  <div class="pass-wrap" id="done" hidden>
   <div class="pass" id="pass" role="img" aria-label="">
-   <div class="pass-h"><span><img src="/assets/img/logo-mark.webp" alt="">ELITE GAME$<small>DEVELOPMENT TEAM</small></span><i class="chip"></i></div>
-   <div class="pass-n"><small>УРИГДСАН ХӨГЖҮҮЛЭГЧ</small><b id="passName"></b></div>
+   <div class="pass-h"><span><img src="/assets/img/logo-mark.webp" alt="">ELITE GAME$<small id="passTeam">DEVELOPMENT TEAM</small></span><i class="chip"></i></div>
+   <div class="pass-n"><small id="passRole">ГИШҮҮН · ХӨГЖҮҮЛЭГЧ</small><b id="passName"></b></div>
    <div class="pass-f"><span>Mongolia Troll Tower</span><span id="passDate"></span></div>
   </div>
   <div class="reply">
    <h2>Тавтай морил!</h2>
-   <p>Багт нэгдэх сүүлийн алхам: хүлээн авснаа манай Discord сервер дээр мэдэгдээрэй.</p>
+   <p>Сүүлийн алхам: доорх баталгаажуулалтыг хуулж, манай Discord сервер дээр багийн ахлагчид илгээнэ үү. Ингэснээр таны гишүүнчлэл баталгаажна.</p>
+   <pre class="conf" id="conf"></pre>
    <div class="row">
-    <a class="btn pri" href="https://discord.gg/ZBSH9xQkv4" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18.2 18.2 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a19.8 19.8 0 0 0 6 3l1.3-2.1a12.8 12.8 0 0 1-2-1l.5-.4a14 14 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.7 19.7 0 0 0 6-3c.5-5.2-.9-9.7-3.6-13.7ZM8 15.4c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>Discord-оор хариу өгөх</a>
-    <a class="btn" href="https://www.roblox.com/communities/35654822/ELITE-GAME" target="_blank" rel="noopener">Roblox community</a>
+    <button class="btn" id="copy" type="button">Баталгаажуулалтыг хуулах</button>
+    <a class="btn pri" href="https://discord.gg/ZBSH9xQkv4" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18.2 18.2 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a19.8 19.8 0 0 0 6 3l1.3-2.1a12.8 12.8 0 0 1-2-1l.5-.4a14 14 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.7 19.7 0 0 0 6-3c.5-5.2-.9-9.7-3.6-13.7ZM8 15.4c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>Discord руу очих</a>
    </div>
+   <a href="https://www.roblox.com/communities/35654822/ELITE-GAME" target="_blank" rel="noopener">ELITE GAME$ Roblox community</a>
    <button class="again" id="again" type="button">Урилгыг дахин үзэх</button>
   </div>
  </div>
@@ -209,26 +278,171 @@ a{color:var(--c2)}
 const $ = s => document.querySelector(s);
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// ---------- нэр: eegs.blog/invite?Kaizo, ?name=Kaizo, #Kaizo ----------
-function readName() {
-  let q = location.search.slice(1) || location.hash.slice(1);
-  let n = '';
-  if (q) {
-    const p = new URLSearchParams(q);
-    n = p.get('name') || p.get('n') || p.get('to') || '';
-    if (!n) { const first = q.split('&')[0]; n = first.includes('=') ? (first.split('=')[1] || first.split('=')[0]) : first; }
-    try { n = decodeURIComponent(n.replace(/\+/g, ' ')); } catch (e) { }
+// ---------- URL: /invite?Kaizo (хөгжүүлэгч), /invite?Kaizo&tester, ?name=Kaizo&team=tester, #Kaizo ----------
+function readQuery() {
+  const q = location.search.slice(1) || location.hash.slice(1);
+  const dec = v => { try { return decodeURIComponent(v.replace(/\+/g, ' ')); } catch (e) { return v; } };
+  let name = '', team = '';
+  for (const part of q.split('&').filter(Boolean)) {
+    const i = part.indexOf('='), k = dec(i < 0 ? part : part.slice(0, i)), v = i < 0 ? null : dec(part.slice(i + 1)), lk = k.toLowerCase().trim();
+    if (v !== null) {
+      if (['team', 't', 'role'].includes(lk)) team = v.toLowerCase();
+      else if (['name', 'n', 'to'].includes(lk)) name = v;
+      else if (!name) name = v || k;
+    } else if (['tester', 'testers', 'test', 'qa'].includes(lk)) team = 'tester';
+    else if (['dev', 'developer', 'developers', 'development'].includes(lk)) team = 'dev';
+    else if (!name) name = k;
   }
-  n = n.replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim();
-  return Array.from(n).slice(0, 32).join('');
+  name = name.replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim();
+  return { name: Array.from(name).slice(0, 32).join(''), team: /^(tester|test|qa)/.test(team) ? 'tester' : 'dev' };
 }
-const NAME = readName() || 'Эрхэм хөгжүүлэгч';
+const Q = readQuery();
+const TEAMS = {
+  dev: {
+    en: 'Development Team', short: 'Developer Team', gate: 'DEVELOPMENT TEAM', role: 'ГИШҮҮН · ХӨГЖҮҮЛЭГЧ', fallback: 'Эрхэм хөгжүүлэгч', ver: 'DEV-1.0', code: 'DEV',
+    p1: 'ELITE GAME$-ийн зүгээс таныг манай хөгжүүлэлтийн багт <mark class="big">албан ёсоор урьж байна.</mark>',
+    p2: 'Бид таны ур чадвар, бүтээлийн чанарыг өндрөөр үнэлдэг бөгөөд <mark>Mongolia Troll Tower</mark> төслүүдийн хөгжүүлэлтэд таныг үнэтэй хувь нэмэр оруулна гэдэгт итгэлтэй байна.',
+    p3: 'Хэрэв та урилгыг хүлээн авбал <mark>ELITE GAME$ Development Team</mark>-ийн албан ёсны гишүүн болж, төслийн хөгжүүлэлтэд хамтран ажиллах боломжтой.'
+  },
+  tester: {
+    en: 'Tester Team', short: 'Tester Team', gate: 'TESTER TEAM', role: 'ГИШҮҮН · ТЕСТЕР', fallback: 'Эрхэм тестер', ver: 'QA-1.0', code: 'QA',
+    p1: 'ELITE GAME$-ийн зүгээс таныг манай тестерийн багт <mark class="big">албан ёсоор урьж байна.</mark>',
+    p2: 'Бид таны нягт нямбай байдал, тоглоомын мэдрэмжийг өндрөөр үнэлдэг бөгөөд <mark>Mongolia Troll Tower</mark> төслүүдийг турших, алдааг илрүүлэхэд таныг үнэтэй хувь нэмэр оруулна гэдэгт итгэлтэй байна.',
+    p3: 'Хэрэв та урилгыг хүлээн авбал <mark>ELITE GAME$ Tester Team</mark>-ийн албан ёсны гишүүн болж, шинэ хувилбаруудыг олны өмнө хамгийн түрүүнд туршиж, хөгжүүлэлтэд хамтран ажиллах боломжтой.'
+  }
+};
+const TM = TEAMS[Q.team];
+const NAME = Q.name || TM.fallback;
 document.title = `${NAME} · Танд урилга ирлээ | ELITE GAME$`;
 $('#gateTo').textContent = NAME;
+$('#gateTeam').textContent = TM.gate;
+['p1', 'p2', 'p3'].forEach(k => { $('#' + k).innerHTML = TM[k]; });
+$('#sigTeam').textContent = 'Official ' + TM.en;
 $('#passName').textContent = NAME;
-$('#pass').setAttribute('aria-label', `ELITE GAME$ Development Team, уригдсан хөгжүүлэгч: ${NAME}`);
-const dt = new Date();
-$('#passDate').textContent = `${dt.getFullYear()}.${String(dt.getMonth() + 1).padStart(2, '0')}.${String(dt.getDate()).padStart(2, '0')}`;
+$('#passTeam').textContent = TM.en.toUpperCase();
+$('#passRole').textContent = TM.role;
+$('#pass').setAttribute('aria-label', `ELITE GAME$ ${TM.en}, ${TM.role.toLowerCase()}: ${NAME}`);
+$('#tTitle').textContent = `${TM.short}-ийн гишүүнчлэлийн нөхцөл`;
+$('#tTeam').textContent = TM.short;
+$('#tVer').textContent = TM.ver;
+$('#sign').placeholder = Q.name || 'Таны нэр';
+const dt = new Date(), p2d = n => String(n).padStart(2, '0');
+const DAY = `${dt.getFullYear()}.${p2d(dt.getMonth() + 1)}.${p2d(dt.getDate())}`;
+$('#passDate').textContent = DAY;
+
+// ---------- гишүүнчлэлийн нөхцөл ----------
+const S = (title, cl) => ({ title, cl });
+const common = {
+  access: S('Хандалт ба аюулгүй байдал', [
+    'Студиэс олгосон хандалт (Team Create, Roblox групп дэх эрх, Discord role, тест сервер) зөвхөн <strong>танд хувийн</strong> олгогдоно. Түүнийг бусдад дамжуулах, дансаа хуваалцахыг хориглоно.',
+    'Гишүүн Roblox болон Discord данс дээрээ <strong>2 шаттай баталгаажуулалт (2FA)</strong>-ыг идэвхжүүлсэн байна.',
+    'Нууц үг, cookie, нэвтрэх код, баталгаажуулах кодыг хэнд ч өгөхгүй. <strong>Студи эдгээрийг хэзээ ч асуухгүй.</strong> Ийм хүсэлт ирвэл даруй мэдэгдэнэ.',
+    'Дансаа хакердуулсан, эсвэл сэжигтэй үйлдэл анзаарсан даруйдаа багийн ахлагчид мэдэгдэнэ. Аюулгүй байдлын үүднээс Студи хандалтыг түр хаах эрхтэй.'
+  ]),
+  conduct: S('Ёс зүй ба харилцаа', [
+    'Багийн гишүүд, тоглогчид болон олон нийтийг хүндэтгэнэ. Доромжлол, дарамт, ялгаварлал, заналхийлэл, спам, хууль бус контентыг тэвчихгүй.',
+    'Санал зөрөлдөөн, маргааныг олон нийтийн сувагт бус, багийн ахлагчаар дамжуулан шийднэ.',
+    'Студийн нэрийн өмнөөс албан ёсны мэдэгдэл хийх, гуравдагч этгээдтэй тохиролцоо хийх, хамтын ажиллагаа амлахыг зөвхөн зөвшөөрөл авсны дараа хийнэ.',
+    'Гишүүн Roblox-ийн Үйлчилгээний нөхцөл, Community Standards болон Discord-ийн Үйлчилгээний нөхцөлийг ягштал мөрдөнө.'
+  ]),
+  reward: who => S('Урамшуулал', [
+    'Гишүүнчлэл нь <strong>сайн дурын</strong> бөгөөд хөдөлмөрийн гэрээ биш. Энэ нь цалин, Robux, орлогын хувь, ажлын байрыг автоматаар олгохгүй.',
+    'Robux, орлогын хувь болон бусад төлбөртэй урамшууллыг зөвхөн <strong>урьдчилан, тодорхой бичгээр</strong> (Discord дээр ахлагчтай хийсэн тохиролцоо) тохирсон тохиолдолд олгоно. Аман амлалт хүчингүй.',
+    who,
+    '18 нас хүрээгүй гишүүнтэй мөнгөн тохиролцоо хийхэд эцэг эх, асран хамгаалагчийн зөвшөөрөл шаардана.'
+  ]),
+  age: S('Нас ба хувийн мэдээлэл', [
+    'Гишүүн <strong>13-аас дээш</strong> настай байна (Discord-ийн шаардлага).',
+    '18 нас хүрээгүй бол багт нэгдэж байгаагаа эцэг эх, асран хамгаалагчдаа мэдэгдсэн байна.',
+    'Студи таны Roblox болон Discord нэрээс өөр хувийн мэдээлэл (жинхэнэ овог нэр, гэрийн хаяг, утас, сургууль, зураг) <strong>шаардахгүй</strong>. Та өөрөө ч бусдад өгөх шаардлагагүй.',
+    'Бусад гишүүний хувийн мэдээллийг цуглуулах, задруулахыг хатуу хориглоно.'
+  ]),
+  end: S('Гишүүнчлэл дуусгавар болох', [
+    'Гишүүн хүссэн үедээ багийн ахлагчид мэдэгдээд багаас гарч болно.',
+    'Студи нөхцөл зөрчсөн, эсвэл шалтгаангүйгээр <strong>30 хоног</strong> идэвхгүй болсон гишүүний гишүүнчлэлийг цуцалж болно.',
+    'Гишүүнчлэл дуусахад бүх хандалт хаагдана. Гишүүн Студийн гаргаагүй файл, код, build-ийг хадгалах, ашиглах, түгээхгүй.',
+    'Нууцлалын болон өмчийн заалтууд гишүүнчлэл дууссаны дараа ч хүчинтэй хэвээр үлдэнэ.'
+  ]),
+  breach: S('Зөрчил ба хариуцлага', [
+    'Зөрчлийн хүнд, хөнгөнөөс хамааран арга хэмжээ шат дараалан авна: <strong>сануулга → эрх хасах → багаас хасах</strong>.',
+    'Нууц мэдээлэл задруулах (leak), хорлон сүйтгэх, хулгайн контент эсвэл хортой код оруулах, данс хуваалцах нь <strong>сануулгагүйгээр шууд хасах</strong> үндэслэл болно.',
+    'Шаардлагатай тохиолдолд зөрчлийг Roblox болон Discord-д мэдээлнэ.'
+  ]),
+  change: S('Нөхцөлийн өөрчлөлт', [
+    'Студи энэхүү нөхцөлийг шинэчилж болно. Шинэчлэлийг Discord сервер дээр зарлаж, хувилбарын дугаарыг өөрчилнө.',
+    'Шинэчилсэн нөхцөлийг зөвшөөрөхгүй бол гишүүн багаас гарах эрхтэй. Зарласнаас хойш багт үргэлжлүүлэн ажиллавал шинэ нөхцөлийг зөвшөөрсөнд тооцно.',
+    'Асуулт, тодорхойлолт хэрэгтэй бол Discord сервер дээр багийн ахлагчаас асууна уу.'
+  ])
+};
+const TERMS = {
+  dev: [
+    S('Ерөнхий заалт', [
+      'Энэхүү нөхцөл нь ELITE GAME$ (цаашид "<strong>Студи</strong>")-ийн Developer Team (цаашид "<strong>Баг</strong>")-д нэгдэж буй таны (цаашид "<strong>Гишүүн</strong>") эрх, үүргийг тодорхойлно.',
+      'Нөхцөлийг зөвшөөрч, баталгаажуулалтаа Discord-оор илгээж, багийн ахлагч хүлээн авснаар гишүүнчлэл эхэлнэ.',
+      'Гишүүн Студийн одоо болон ирээдүйн Roblox төслүүд, тухайлбал Mongolia Troll Tower цувралын хөгжүүлэлтэд оролцоно.'
+    ]),
+    S('Нууцлал', [
+      'Гаргаагүй тоглоом, шинэчлэл, код, model, map, дизайн, дуу, төлөвлөгөө, гарах огноо, тоо баримт болон Студийн дотоод Discord сувгийн яриа зэрэг <strong>олон нийтэд зарлагдаагүй бүх мэдээлэл</strong> "Нууц мэдээлэл"-д хамаарна.',
+      'Нууц мэдээллийг Студийн зөвшөөрөлгүйгээр бусдад үзүүлэх, ярих, дэлгэцийн зураг эсвэл бичлэг хийж TikTok, YouTube, Discord-ийн өөр сервер болон бусад газарт нийтлэхийг <strong>хориглоно</strong>.',
+      'Нууцлалын үүрэг багаас гарсны дараа ч, тухайн мэдээллийг Студи албан ёсоор зарлах хүртэл хүчинтэй хэвээр байна.',
+      'Нууц мэдээлэл санамсаргүй задарсан бол даруй багийн ахлагчид мэдэгдэнэ.'
+    ]),
+    S('Оюуны өмч', [
+      'Гишүүний Студийн төслүүдэд зориулж бүтээсэн, оруулсан скрипт, model, map, UI, дуу, зураг болон бусад бүтээл (цаашид "<strong>Хувь нэмэр</strong>") тухайн төслийн салшгүй хэсэг болж, <strong>Студийн өмч</strong> болно. Студи түүнийг ашиглах, өөрчлөх, нийтлэх, түүгээр орлого олох эрхтэй.',
+      'Багт нэгдэхээс өмнө бүтээсэн таны өөрийн бүтээлийн эрх танд хэвээр үлдэнэ. Түүнийг төсөлд ашиглах бол урьдчилан тохиролцоно.',
+      'Гишүүн өөрийн Хувь нэмрийг тоглоом гарсны дараа portfolio-доо үзүүлж болно. Гаргаагүй бүтээлийг үзүүлэхэд Студийн зөвшөөрөл шаардана.',
+      'Хувь нэмэр оруулсан гишүүнийг тоглоомын credits хэсэгт нэрлэнэ (гишүүн өөрөө татгалзаагүй бол).',
+      'Бусдын бүтээлийг зөвшөөрөлгүй хуулах, leak хийсэн эсвэл хулгайн asset, хортой код агуулсан free model ашиглахыг <strong>хатуу хориглоно</strong>.'
+    ]),
+    S('Ажлын журам ба чанар', [
+      'Team Create болон Студийн хэрэгслийг зөвхөн хүлээж авсан даалгаврын хүрээнд ашиглана. Бусдын ажлыг зөвшөөрөлгүй устгах, өөрчлөхгүй.',
+      'Backdoor, далд скрипт, нууц admin эрх, тоглогчийн мэдээлэл цуглуулах болон бусад хортой код оруулахыг <strong>хориглоно</strong>.',
+      'Хүлээн авсан даалгаврын хугацааг баримтална. Амжихгүй бол урьдчилан мэдэгдэнэ.',
+      'Томоохон өөрчлөлт хийхээс өмнө нөөц хуулбар (backup) хадгалж, багийн ахлагчтай зөвшилцөнө.',
+      'Төслийн эцсийн шийдвэрийг багийн ахлагч гаргана.'
+    ]),
+    common.access, common.conduct,
+    common.reward('Хувь нэмэр оруулсан гишүүнд credits, багийн role, шинэ төслийг эрт үзэх боломж олгоно.'),
+    common.age, common.end, common.breach, common.change
+  ],
+  tester: [
+    S('Ерөнхий заалт', [
+      'Энэхүү нөхцөл нь ELITE GAME$ (цаашид "<strong>Студи</strong>")-ийн Tester Team (цаашид "<strong>Баг</strong>")-д нэгдэж буй таны (цаашид "<strong>Гишүүн</strong>") эрх, үүргийг тодорхойлно.',
+      'Нөхцөлийг зөвшөөрч, баталгаажуулалтаа Discord-оор илгээж, багийн ахлагч хүлээн авснаар гишүүнчлэл эхэлнэ.',
+      'Гишүүн Студийн гаргаагүй хувилбар, шинэчлэлүүдийг (цаашид "<strong>Тест хувилбар</strong>") турших, алдаа илрүүлж мэдээлэх үүрэгтэй.'
+    ]),
+    S('Нууцлал', [
+      'Тест хувилбар, гаргаагүй онцлог, map, item, тест сервер, гарах огноо болон Студийн дотоод Discord сувгийн яриа зэрэг <strong>олон нийтэд зарлагдаагүй бүх мэдээлэл</strong> "Нууц мэдээлэл"-д хамаарна.',
+      'Тест хувилбарыг Студийн зөвшөөрөлгүйгээр stream хийх, бичлэг эсвэл дэлгэцийн зураг нийтлэх, найзуудаа тест серверт оруулах, TikTok, YouTube болон бусад газарт задруулахыг <strong>хориглоно</strong>.',
+      'Нууцлалын үүрэг багаас гарсны дараа ч, тухайн мэдээллийг Студи албан ёсоор зарлах хүртэл хүчинтэй хэвээр байна.',
+      'Нууц мэдээлэл санамсаргүй задарсан бол даруй багийн ахлагчид мэдэгдэнэ.'
+    ]),
+    S('Санал хүсэлт ба өмч', [
+      'Гишүүний илгээсэн алдааны мэдээлэл, санал, санаа (цаашид "<strong>Санал хүсэлт</strong>")-ийг Студи төлбөргүйгээр чөлөөтэй ашиглах, өөрчлөх, тоглоомд хэрэгжүүлэх эрхтэй.',
+      'Санал хүсэлтэд үндэслэн хийсэн өөрчлөлт, контент нь <strong>Студийн өмч</strong> байна.',
+      'Идэвхтэй тестерүүдийг тоглоомын credits хэсэгт нэрлэнэ (гишүүн өөрөө татгалзаагүй бол).'
+    ]),
+    S('Алдаа мэдээлэх журам', [
+      'Алдааг зөвхөн Студийн зааж өгсөн Discord сувагт мэдээлнэ.',
+      'Мэдээлэл бүр дараахыг агуулна: <strong>юу болсон</strong>, давтах алхам, хүлээж байсан ба бодит үр дүн, төхөөрөмж (PC, утас, таблет), боломжтой бол дэлгэцийн зураг эсвэл бичлэг.',
+      'Нэг алдааг нэг удаа, тодорхой мэдээлнэ. Аль хэдийн мэдээлэгдсэн алдааг давхардуулахгүй.',
+      'Тест хувилбарын алдааг олон нийтийн сувагт, тоглогчдод <strong>нийтлэхгүй</strong>.'
+    ]),
+    S('Exploit ба шударга тест', [
+      'Тестийн явцад олсон exploit, дуп, аюулгүй байдлын цоорхойг <strong>зөвхөн багийн ахлагчид, хувийн мессежээр</strong> мэдээлнэ. Бусадтай хуваалцахыг хориглоно.',
+      'Олсон алдааг нийтийн серверт өөрийн ашиг, бусдыг хохироох зорилгоор ашиглахыг <strong>хатуу хориглоно</strong>.',
+      'Exploit, executor, cheat болон бусад гуравдагч программыг тестийн нэрээр ч ашиглахгүй. Энэ нь Roblox-ийн нөхцөлийг зөрчинө.',
+      'Зөвхөн Студийн зааж өгсөн place, сервер дээр, өгсөн зааврын дагуу туршина. Alt данс ашиглан тестийг гажуудуулахгүй.'
+    ]),
+    common.access, common.conduct,
+    common.reward('Идэвхтэй тестерт Tester role, credits болон шинэ контентыг хамгийн түрүүнд туршиж үзэх боломж олгоно.'),
+    common.age, common.end, common.breach, common.change
+  ]
+};
+$('#doc').innerHTML = `<p class="intro">Хувилбар ${TM.ver} · ELITE GAME$ ${TM.short}</p>` +
+  TERMS[Q.team].map((sec, i) => `<h3><span>${i + 1}.</span>${sec.title}</h3>` + sec.cl.map((c, j) => `<p class="c"><b>${i + 1}.${j + 1}</b>${c}</p>`).join('')).join('') +
+  '<p class="end">Нөхцөлийн төгсгөл</p>';
+if (Q.team === 'tester') $('#c2b').textContent = 'санал хүсэлт, exploit-ийн (3, 5-р зүйл)';
 
 // ---------- дуу (WebAudio, файлгүй) ----------
 let AC = null, muted = localStorage.getItem('eg-inv-mute') === '1';
@@ -388,22 +602,83 @@ async function reveal() {
 let busy = false;
 $('#open').addEventListener('click', () => { if (busy) return; busy = true; ac(); reveal(); });
 // урилга гарч байх үед дэлгэц дээр дарвал шууд бүгдийг харуулна
-$('#letter').addEventListener('click', e => { if (busy && !e.target.closest('button,a')) { skipping = true; skipWait.forEach(f => f()); skipWait = []; document.getAnimations().forEach(a => { if (a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('#letter')) a.finish(); }); } });
+$('#letter').addEventListener('click', e => { if (busy && !e.target.closest('button,a')) { skipping = true; skipWait.forEach(f => f()); skipWait = []; document.getAnimations().forEach(a => { const ef = a.effect; if (ef && ef.target && ef.target.closest && ef.target.closest('#letter') && isFinite(ef.getComputedTiming().endTime)) try { a.finish(); } catch (_) { } }); } });
 
+// "Хүлээн авах" -> нөхцөл
 $('#accept').addEventListener('click', async () => {
-  const b = $('#accept'); b.disabled = true;
+  $('#accept').disabled = true;
+  tone(0, 660, .2, .05, 'triangle'); tone(.08, 880, .3, .05, 'triangle');
+  await anim($('#cta'), [{ opacity: 1 }, { opacity: 0, transform: 'scale(.95)' }], { duration: 260 });
+  $('#cta').hidden = true;
+  const t = $('#terms'); t.hidden = false;
+  t.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
+  show(t);
+});
+
+// нөхцөлийг эцэс хүртэл уншсан эсэх
+const doc = $('#doc'), boxes = ['#c1', '#c2', '#c3'].map(s => $(s)), sign = $('#sign'), agreeBtn = $('#agreeBtn'), note = $('#agreeNote');
+let readAll = false, maxPct = 0;
+function onRead() {
+  const h = doc.scrollHeight - doc.clientHeight;
+  const pct = h <= 2 ? 1 : Math.min(1, doc.scrollTop / h);
+  if (pct > maxPct) maxPct = pct;
+  $('#prog').style.width = (maxPct * 100) + '%';
+  $('#tRead').textContent = maxPct >= .99 ? 'Бүрэн уншсан' : `Уншсан ${Math.round(maxPct * 100)}%`;
+  if (!readAll && maxPct >= .99) {
+    readAll = true; $('#docWrap').classList.add('read');
+    boxes.forEach(b => { b.disabled = false; b.closest('.ck').classList.remove('off'); });
+    sign.disabled = false;
+    tone(0, 988, .25, .05, 'sine');
+    upd();
+  }
+}
+doc.addEventListener('scroll', onRead, { passive: true });
+function upd() {
+  const ok = readAll && boxes.every(b => b.checked) && Array.from(sign.value.trim()).length >= 2;
+  agreeBtn.disabled = !ok;
+  note.textContent = !readAll ? 'Нөхцөлийг доош гүйлгэн эцэс хүртэл уншина уу.'
+    : !boxes.every(b => b.checked) ? 'Гурван зүйлийг тэмдэглэнэ үү.'
+    : !ok ? 'Гарын үсгээ зурна уу (нэрээ бичнэ үү).' : 'Бэлэн боллоо.';
+}
+boxes.forEach(b => b.addEventListener('change', () => { if (b.checked) tone(0, 1175, .08, .03, 'square'); upd(); }));
+sign.addEventListener('input', upd);
+$('#decline').addEventListener('click', () => { $('#terms').hidden = true; const d = $('#declined'); d.hidden = false; show(d); d.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' }); });
+$('#back').addEventListener('click', () => { $('#declined').hidden = true; const t = $('#terms'); t.hidden = false; t.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); });
+
+// баталгаажуулах мессеж (лавлах код: зөвхөн ахлагч хайж олоход хялбар болгох шошго)
+function refCode(s) { let h = 2166136261; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36).toUpperCase().padStart(7, '0').slice(-6); }
+
+// зөвшөөрч нэгдэх
+$('#agree').addEventListener('submit', async e => {
+  e.preventDefault();
+  upd(); if (agreeBtn.disabled) return;
+  agreeBtn.disabled = true;
+  const now = new Date(), when = `${DAY} ${p2d(now.getHours())}:${p2d(now.getMinutes())}`, sg = sign.value.trim().replace(/\s+/g, ' ');
+  const code = `EG-${TM.code}-${refCode([NAME, sg, TM.ver, now.toISOString()].join('|'))}`;
+  $('#conf').textContent = `ELITE GAME$ ${TM.en} - гишүүнчлэлийн нөхцөл зөвшөөрөв\nНэр: ${NAME}\nГарын үсэг: ${sg}\nНөхцөлийн хувилбар: ${TM.ver}\nОгноо: ${when}\nЛавлах код: ${code}`;
   sChord(); sBoom(.02);
   const W = innerWidth, H = innerHeight;
   burst(0, H * .85, 120, 17, .7, -Math.PI / 3, .22);
   burst(W, H * .85, 120, 17, .7, -Math.PI * 2 / 3, .22);
   setTimeout(() => { burst(W * .5, H * .35, 90, 13, Math.PI * 2, 0, .16); tone(0, 1568, .5, .05, 'triangle'); }, 380);
-  await anim($('#cta'), [{ opacity: 1 }, { opacity: 0, transform: 'scale(.95)' }], { duration: 260 });
-  $('#cta').hidden = true;
+  await anim($('#terms'), [{ opacity: 1 }, { opacity: 0, transform: 'scale(.97)' }], { duration: 280 });
+  $('#terms').hidden = true;
   const dn = $('#done'); dn.hidden = false;
   const ps = $('#pass');
   ps.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' });
   await anim(ps, [{ transform: 'rotateY(-95deg) scale(.7)', opacity: 0 }, { transform: 'rotateY(12deg) scale(1.04)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 900, easing: 'cubic-bezier(.2,.8,.2,1)' });
   show(dn.querySelector('.reply'));
+});
+$('#copy').addEventListener('click', async () => {
+  const t = $('#conf').textContent, b = $('#copy');
+  let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {
+    const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch (e2) { } ta.remove();
+  }
+  b.textContent = ok ? 'Хуулагдлаа' : 'Гараар хуулна уу';
+  if (ok) tone(0, 1318.5, .15, .04, 'sine');
+  setTimeout(() => { b.textContent = 'Баталгаажуулалтыг хуулах'; }, 2200);
 });
 $('#again').addEventListener('click', () => { location.reload(); });
 
