@@ -489,20 +489,41 @@ async function spinDesks(map, before, movers) {
   // самбар (слот машин)
   const pn = d.createElement('div'); pn.className = 'reveal'; pn.setAttribute('aria-live', 'polite');
   room.appendChild(pn);
+  const rem = () => parseFloat(getComputedStyle(d.documentElement).fontSize) || 16;
   const place = dk => {
-    const per = dk.cells.length, gap = G.s * .25, pad = G.s * .35;
+    // CSS-тэй тааруулсан хэмжээ: дотор зай 1.3rem x2 + хүрээ, слотын хоорондын зай rw*.15
+    const per = dk.cells.length, chrome = 2 * (1.3 * rem() + 6), unit = per + .15 * (per - 1);
     const leftFree = G.gx0 - 16, rightFree = G.W - G.gx1 - 16;
-    let side = Math.max(leftFree, rightFree), rw = Math.min(G.s * 2.6, (G.H - G.top) * .42, 280, Math.max(70, (G.W * .9 - pad * 2 - gap * (per - 1)) / per));
-    const pw = n => n * rw + (n - 1) * gap + pad * 2;
+    const side = Math.max(leftFree, rightFree);
+    let rw = Math.min(G.s * 2.6, (G.H - G.top) * .42, 280, Math.max(44, (G.W - 16 - chrome) / unit));
+    const pw = n => (n + .15 * (n - 1)) * rw + chrome;
     let x, y = G.cy, overlay = false;
-    if (side >= Math.min(pw(per), pw(1) + G.s * 2.2)) { rw = Math.min(rw, (side * .96 - pad * 2 - gap * (per - 1)) / per); x = leftFree >= rightFree ? (G.gx0 - 16) / 2 + 8 : G.gx1 + 8 + rightFree / 2; }
+    if (side >= Math.min(pw(per), pw(1) + G.s * 2.2)) { rw = Math.min(rw, (side * .96 - chrome) / unit); x = leftFree >= rightFree ? (G.gx0 - 16) / 2 + 8 : G.gx1 + 8 + rightFree / 2; }
     else { overlay = true; x = G.W / 2; const dy = G.seats[dk.cells[0].k].y; y = dy < G.top + (G.H - G.top) / 2 ? G.H - (G.H - G.top) * .26 : G.top + (G.H - G.top) * .28; }
     pn.style.setProperty('--rw', rw + 'px'); pn.style.left = x + 'px'; pn.style.top = y + 'px';
     pn.classList.toggle('over', overlay);
+    pn.dataset.x = x; pn.dataset.y = y;
     return rw;
+  };
+  // агуулга орсны дараа самбарыг өрөөний дотор багтаана
+  // багтахгүй бол (хэвтээ утас гэх мэт) слотыг жижигрүүлнэ
+  const keepIn = () => {
+    const m = 6, maxW = G.W - m * 2, maxH = G.H - m * 2;
+    let w = pn.offsetWidth, h = pn.offsetHeight;
+    for (let z = 0; z < 4 && (w > maxW + 1 || h > maxH + 1); z++) {
+      const rw = parseFloat(pn.style.getPropertyValue('--rw')), k = Math.min(maxW / w, maxH / h);
+      if (rw <= 28) break;
+      pn.style.setProperty('--rw', Math.max(28, rw * k * .97) + 'px');
+      w = pn.offsetWidth; h = pn.offsetHeight;
+    }
+    const fx = (v, a, b) => a > b ? (a + b) / 2 : Math.min(b, Math.max(a, v));
+    pn.style.left = fx(+pn.dataset.x, w / 2 + m, G.W - w / 2 - m) + 'px';
+    pn.style.top = fx(+pn.dataset.y, h / 2 + m, G.H - h / 2 - m) + 'px';
+    return parseFloat(pn.style.getPropertyValue('--rw'));
   };
   place(todo[0]);
   pn.innerHTML = `<p class="rv-h">${L('Сугалаа эхэллээ!', 'The draw begins!')}</p><div class="hat">${I('users')}</div>`;
+  keepIn();
   pn.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.3,1.5,.5,1)', fill: 'both' });
   rvFoot(movers.length);
   blip(0, 330, .25, .04, 'sine'); blip(.12, 440, .25, .035, 'sine');
@@ -523,11 +544,12 @@ async function spinDesks(map, before, movers) {
     const dk = todo[di];
     if (RV.skip) break;
     await hold();
-    const rw = place(dk);
+    let rw = place(dk);
     $$('.desk.now', room).forEach(e => e.classList.remove('now'));
     const de = room.querySelector(`[data-desk="${dk.r}-${dk.c}"]`); if (de) de.classList.add('now');
     const spins = dk.cells.filter(c => c.type === 'spin');
-    pn.innerHTML = `<p class="rv-h"><span>${di + 1}/${todo.length}</span>${deskName(dk.r, dk.c)}</p><div class="reels">${dk.cells.map((c, j) => `<div class="reel ${c.type}" data-j="${j}"><div class="win"><div class="strip"></div></div><span class="who"></span></div>`).join('')}</div>`;
+    pn.innerHTML = `<p class="rv-h"><span>${di + 1}/${todo.length}</span>${deskName(dk.r, dk.c).split(' · ').map(t => `<i>${t}</i>`).join(' · ')}</p><div class="reels">${dk.cells.map((c, j) => `<div class="reel ${c.type}" data-j="${j}"><div class="win"><div class="strip"></div></div><span class="who"></span></div>`).join('')}</div>`;
+    rw = keepIn();
     // туузууд
     const anims = [];
     let si = 0;
