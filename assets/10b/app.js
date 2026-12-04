@@ -16,7 +16,7 @@ const L = (mn, en) => EN ? en : mn;
 const S = {
   // салаа бүр (зүүнээс баруун): n - ширээний тоо (урдаас хойш), per - нэг ширээнд суух хүн
   lay: { cols: [{ n: 5, per: 2 }, { n: 7, per: 2 }, { n: 5, per: 2 }], off: [] },
-  opt: { fresh: true, front: true, sound: true, save: false, speed: 1, theme: 'sun', name: '' },
+  opt: { fresh: true, front: true, sound: true, save: false, speed: 1, theme: 'sun', name: '', mode: 'desk' },
   cam: { mirror: null, rot: false },
   expect: 0,
   st: [],          // {id, no, name, face, seat, lock}
@@ -43,6 +43,7 @@ function load() {
   S.lay.cols = S.lay.cols.slice(0, 6).map(c => ({ n: clamp(c && c.n, 1, 12), per: clamp(c && c.per, 1, 3) }));
   if (!S.lay.cols.length) S.lay.cols = [{ n: 5, per: 2 }];
   if (!Array.isArray(S.lay.off)) S.lay.off = [];
+  if (S.opt.mode !== 'all') S.opt.mode = 'desk';
   S.opt.speed = [0.6, 1, 1.5].includes(+S.opt.speed) ? +S.opt.speed : 1;
   if (!THEMES.some(t => t[0] === S.opt.theme)) S.opt.theme = 'sun';
   S.opt.name = String(S.opt.name || '').slice(0, 24);
@@ -158,7 +159,7 @@ function geom() {
     }
     dx += (col.per + .2 + .55) * s;
   });
-  return { W, H, s, bh, seats, desks, cx: W / 2, cy: top + (H - top) / 2, top };
+  return { W, H, s, bh, seats, desks, cx: W / 2, cy: top + (H - top) / 2, top, gx0: ox, gx1: ox + gw, gy0: oy, gy1: oy + gh };
 }
 const tw = () => G.s, th = () => G.s * 1.06;
 // хувирлын параметр: x,y - картын зүүн дээд булан; a - эргэлт; r - радиус; k - хэмжээ
@@ -190,7 +191,7 @@ function renderRoom() {
   const { s } = G;
   room.style.setProperty('--s', s + 'px');
   let h = `<div class="board" style="height:${G.bh}px">${L('Самбар', 'Board')}</div>`;
-  for (const dk of G.desks) h += `<div class="desk" style="transform:translate(${dk.x}px,${dk.y}px);width:${dk.w}px"></div>`;
+  for (const dk of G.desks) h += `<div class="desk" data-desk="${dk.r}-${dk.c}" style="transform:translate(${dk.x}px,${dk.y}px);width:${dk.w}px"></div>`;
   for (const [k, q] of Object.entries(G.seats)) {
     const off = S.lay.off.includes(k);
     h += `<button type="button" class="seat${off ? ' off' : ''}" data-seat="${k}" style="transform:translate(${q.x}px,${q.y}px)" aria-label="${L('Суудал', 'Seat')} ${seatName(k)}${off ? ' (' + L('хаалттай', 'closed') + ')' : ''}"><i></i></button>`;
@@ -273,6 +274,7 @@ function status() {
   else if (S.last) hint = L('Сүүлд сольсон: ', 'Last shuffle: ') + when(S.last);
   ab.innerHTML = `<button class="btn ghost" type="button" data-a="undo"${S.undo ? '' : ' disabled'}>${I('undo')}<span>${L('Буцаах', 'Undo')}</span></button>
 <p class="hint" role="status">${hint}</p>
+<div class="seg md" role="group" aria-label="${L('Солих хэлбэр', 'Shuffle style')}"><button type="button" data-a="mode-desk" aria-pressed="${S.opt.mode === 'desk'}">${L('Ширээ ширээгээр', 'Desk by desk')}</button><button type="button" data-a="mode-all" aria-pressed="${S.opt.mode === 'all'}">${L('Бүгд нэг дор', 'All at once')}</button></div>
 <button class="btn pri big" type="button" data-a="spin"${!n || n > seats ? ' disabled' : ''}>${I('spin')}<span>${L('Суудал солих', 'Shuffle seats')}</span></button>`;
   if (!n) emptyState(); else { const e = $('#empty'); if (e) e.remove(); }
 }
@@ -356,6 +358,7 @@ async function spin() {
   busy = true; app.classList.add('busy');
   const before = {}; S.st.forEach(s => before[s.id] = s.seat);
   const movers = S.st.filter(s => !(s.lock && s.seat && isOn(s.seat)));
+  if (S.opt.mode === 'desk' && !RM.matches && movers.length) return spinDesks(map, before, movers);
   const order = shuffle(movers);
   const ring = ringLayout(order.length), k = ring.k;
   $('#ringmsg') && ($('#ringmsg').hidden = true);
@@ -447,6 +450,173 @@ function confetti() {
   }
   Promise.all(parts).then(() => box.remove(), () => box.remove());
 }
+/* ---------- ширээ ширээгээр сугалах (слот машин) ---------- */
+const RV = { paused: false, skip: false };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function hold() { while (RV.paused && !RV.skip) await sleep(120); }
+function rvFoot(left) {
+  const ab = $('#ab'); if (!ab) return;
+  if (left != null) RV.left = left;
+  ab.classList.add('live');
+  ab.innerHTML = `<button class="btn" type="button" data-a="rvpause"${RV.skip ? ' disabled' : ''}>${RV.paused ? L('Үргэлжлүүлэх', 'Continue') : L('Түр зогсоох', 'Pause')}</button>
+<p class="hint" role="status">${RV.skip ? L('Үлдсэнийг суулгаж байна...', 'Seating the rest...') : L(`Үлдсэн <b>${RV.left}</b> сурагч`, `<b>${RV.left}</b> students left`)}</p>
+<button class="btn" type="button" data-a="rvskip"${RV.skip ? ' disabled' : ''}>${L('Үлдсэнийг шууд суулгах', 'Seat the rest now')}</button>`;
+}
+const deskName = (r, c) => EN ? `Column ${c + 1} · desk ${r + 1}` : `${c + 1}-р салаа · ${r + 1}-р ширээ`;
+const faceTile = (s, extra = '') => `<i class="fc" style="--h:${dot(s.no)}">${s.face ? `<img src="${s.face}" alt="" draggable="false">` : `<b>${s.no}</b>`}</i>${extra}`;
+// токеныг самбарын (панелын) нэг цэгээс эхлүүлэх параметр: дугуйн төв (tx,ty), дугуйн диаметр dia
+function tokAt(tx, ty, dia) { const k = dia / (G.s * .76); return { x: tx - G.s * .5, y: ty - G.s * .53 + k * G.s * .13, a: 0, r: 0, k }; }
+function rel(el) { const a = el.getBoundingClientRect(), b = room.getBoundingClientRect(); return { x: a.left - b.left + a.width / 2, y: a.top - b.top + a.height / 2, w: a.width }; }
+
+async function spinDesks(map, before, movers) {
+  const msp = S.opt.speed;
+  RV.paused = false; RV.skip = false;
+  const moverIds = new Set(movers.map(s => s.id)), occ = {};
+  Object.entries(map).forEach(([id, k]) => { if (k) occ[k] = id; });
+  // ширээнүүд: урдаас хойш, зүүнээс баруун
+  const desks = [];
+  for (const k of allSeats()) {
+    const [r, c] = parse(k), last = desks[desks.length - 1];
+    if (!last || last.r !== r || last.c !== c) desks.push({ r, c, cells: [] });
+    const id = occ[k];
+    desks[desks.length - 1].cells.push({ k, id, type: !isOn(k) ? 'off' : !id ? 'empty' : moverIds.has(id) ? 'spin' : 'lock' });
+  }
+  const todo = desks.filter(dk => dk.cells.some(c => c.type === 'spin'));
+  let pool = shuffle(movers.map(s => s.id));
+  $$('.seat.hit', room).forEach(e => e.classList.remove('hit'));
+  $('#ringmsg') && ($('#ringmsg').hidden = true);
+
+  // самбар (слот машин)
+  const pn = d.createElement('div'); pn.className = 'reveal'; pn.setAttribute('aria-live', 'polite');
+  room.appendChild(pn);
+  const place = dk => {
+    const per = dk.cells.length, gap = G.s * .25, pad = G.s * .35;
+    const leftFree = G.gx0 - 16, rightFree = G.W - G.gx1 - 16;
+    let side = Math.max(leftFree, rightFree), rw = Math.min(G.s * 2.6, (G.H - G.top) * .42, 280, Math.max(70, (G.W * .9 - pad * 2 - gap * (per - 1)) / per));
+    const pw = n => n * rw + (n - 1) * gap + pad * 2;
+    let x, y = G.cy, overlay = false;
+    if (side >= Math.min(pw(per), pw(1) + G.s * 2.2)) { rw = Math.min(rw, (side * .96 - pad * 2 - gap * (per - 1)) / per); x = leftFree >= rightFree ? (G.gx0 - 16) / 2 + 8 : G.gx1 + 8 + rightFree / 2; }
+    else { overlay = true; x = G.W / 2; const dy = G.seats[dk.cells[0].k].y; y = dy < G.top + (G.H - G.top) / 2 ? G.H - (G.H - G.top) * .26 : G.top + (G.H - G.top) * .28; }
+    pn.style.setProperty('--rw', rw + 'px'); pn.style.left = x + 'px'; pn.style.top = y + 'px';
+    pn.classList.toggle('over', overlay);
+    return rw;
+  };
+  place(todo[0]);
+  pn.innerHTML = `<p class="rv-h">${L('Сугалаа эхэллээ!', 'The draw begins!')}</p><div class="hat">${I('users')}</div>`;
+  pn.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.3,1.5,.5,1)', fill: 'both' });
+  rvFoot(movers.length);
+  blip(0, 330, .25, .04, 'sine'); blip(.12, 440, .25, .035, 'sine');
+  await sleep(200);
+  // 1) бүх сурагч "малгай" руу орно
+  const hc = rel(pn);
+  await Promise.all(shuffle(movers).map((s, i) => {
+    const t = toks.get(s.id); t.el.classList.add('fly');
+    const to = tokAt(hc.x, hc.y, G.s * .3);
+    const from = t.p; t.p = to;
+    const an = t.el.animate([{ transform: tf(from), opacity: 1 }, { transform: tf(to), opacity: 0 }], { duration: 620 * msp, delay: Math.min(i * 16, 500) * msp, easing: 'cubic-bezier(.55,0,.6,1)', fill: 'both' });
+    return an.finished.then(() => { t.el.style.transform = tf(to); t.el.style.opacity = 0; an.cancel(); }, () => { });
+  }));
+
+  // 2) ширээ бүрийг ээлжлэн сугална
+  const E1 = bez(.12, .6, .18, 1);
+  for (let di = 0; di < todo.length; di++) {
+    const dk = todo[di];
+    if (RV.skip) break;
+    await hold();
+    const rw = place(dk);
+    $$('.desk.now', room).forEach(e => e.classList.remove('now'));
+    const de = room.querySelector(`[data-desk="${dk.r}-${dk.c}"]`); if (de) de.classList.add('now');
+    const spins = dk.cells.filter(c => c.type === 'spin');
+    pn.innerHTML = `<p class="rv-h"><span>${di + 1}/${todo.length}</span>${deskName(dk.r, dk.c)}</p><div class="reels">${dk.cells.map((c, j) => `<div class="reel ${c.type}" data-j="${j}"><div class="win"><div class="strip"></div></div><span class="who"></span></div>`).join('')}</div>`;
+    // туузууд
+    const anims = [];
+    let si = 0;
+    dk.cells.forEach((c, j) => {
+      const reel = pn.querySelector(`[data-j="${j}"]`), strip = reel.querySelector('.strip'), who = reel.querySelector('.who');
+      if (c.type === 'lock') { const s = byId(c.id); strip.innerHTML = `<div class="tile">${faceTile(s, I('lock', 'lk'))}</div>`; who.textContent = label(s); reel.classList.add('won'); return; }
+      if (c.type !== 'spin') { strip.innerHTML = `<div class="tile"><i class="fc none"></i></div>`; who.textContent = c.type === 'off' ? L('Хаалттай', 'Closed') : L('Хоосон', 'Empty'); return; }
+      const others = pool.filter(id => id !== c.id), n = 16 + si * 9;
+      const ids = []; for (let q = 0; q < n; q++) ids.push(others.length ? others[rnd(others.length)] : c.id);
+      ids.push(c.id); if (others.length) ids.push(others[rnd(others.length)]); // зогссоны доор дараагийнх нь харагдана
+      strip.innerHTML = ids.map(id => `<div class="tile">${faceTile(byId(id))}</div>`).join('');
+      const last = si === spins.length - 1, end = n, over = last && spins.length > 1 ? .55 : .2;
+      const T = rw, du = (1500 + si * 1000 + (last && spins.length > 1 ? 600 : 0)) * msp;
+      const an = strip.animate([
+        { transform: 'translateY(0px)', easing: 'cubic-bezier(.12,.6,.18,1)' },
+        { transform: `translateY(${-(end + over) * T}px)`, offset: .86, easing: 'cubic-bezier(.45,0,.35,1)' },
+        { transform: `translateY(${-end * T}px)` }], { duration: du, fill: 'both' });
+      // тик дуу: нүүр бүр голын шугамыг давах үед
+      if (ac()) for (let q = 1; q <= end; q++) {
+        let lo = 0, hi = 1; for (let z = 0; z < 20; z++) { const m = (lo + hi) / 2; if (E1(m) * (end + over) < q) lo = m; else hi = m; }
+        blip(hi * .86 * du / 1000, 1400 - si * 200, .02, .028, 'square');
+      }
+      anims.push(an.finished.then(() => {
+        strip.style.transform = `translateY(${-end * T}px)`; an.cancel();
+        reel.classList.add('won'); who.textContent = label(byId(c.id));
+        blip(0, last ? 1046 : 784, .3, .06, 'sine');
+      }, () => { }));
+      si++;
+    });
+    await Promise.all(anims);
+    pool = pool.filter(id => !spins.some(c => c.id === id));
+    RV.left = pool.length; rvFoot();
+    [523, 659, 784].forEach((f, i) => blip(.04 + i * .07, f, .3, .045, 'sine'));
+    burst(rel(pn));
+    await sleep(300 * msp);
+    // 3) шалгарсан хүмүүс ширээ рүүгээ нисэнэ
+    await Promise.all(spins.map((c, i) => {
+      const reel = pn.querySelector(`[data-j="${dk.cells.indexOf(c)}"]`), fc = reel.querySelector('.tile:nth-last-child(2) .fc') || reel;
+      const p0 = rel(fc), t = toks.get(c.id), from = tokAt(p0.x, p0.y, p0.w), q = seatP(c.k);
+      const end = { ...q, a: 0, r: 0 }, mid = { x: (from.x + q.x) / 2, y: Math.min(from.y, q.y) - G.s * .8, a: 0, r: 0, k: 1.35 };
+      t.p = q; reel.classList.add('gone');
+      const an = t.el.animate([
+        { transform: tf(from), opacity: 1 }, { transform: tf(mid), opacity: 1, offset: .45 },
+        { transform: tf({ ...end, k: .82 }), opacity: 1, offset: .8 }, { transform: tf({ ...end, k: 1.1 }), opacity: 1, offset: .9 }, { transform: tf(end), opacity: 1 }],
+        { duration: 820 * msp, delay: i * 140 * msp, easing: 'cubic-bezier(.35,.1,.25,1)', fill: 'both' });
+      blip((i * 140 + 820 * .8) * msp / 1000, 620 + i * 120, .1, .05);
+      return an.finished.then(() => {
+        t.el.style.transform = tf(q); t.el.style.opacity = ''; an.cancel(); t.el.classList.remove('fly');
+        const se = room.querySelector(`[data-seat="${c.k}"]`); if (se) { se.classList.remove('hit'); void se.offsetWidth; se.classList.add('hit'); }
+      }, () => { });
+    }));
+    if (de) de.classList.remove('now');
+    await sleep(380 * msp);
+  }
+
+  // 4) "шууд" дарсан бол үлдсэнийг хурдан суулгана
+  if (RV.skip) {
+    rvFoot();
+    const c0 = rel(pn), rest = [];
+    todo.forEach(dk => dk.cells.forEach(c => { if (c.type === 'spin' && pool.includes(c.id)) rest.push(c); }));
+    await Promise.all(rest.map((c, i) => {
+      const t = toks.get(c.id), from = tokAt(c0.x, c0.y, G.s * .4), q = seatP(c.k);
+      t.p = q;
+      const an = t.el.animate([{ transform: tf(from), opacity: 0 }, { transform: tf({ ...q, k: 1.15 }), opacity: 1, offset: .75 }, { transform: tf(q), opacity: 1 }], { duration: 560, delay: i * 45, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'both' });
+      return an.finished.then(() => { t.el.style.transform = tf(q); t.el.style.opacity = ''; an.cancel(); t.el.classList.remove('fly'); }, () => { });
+    }));
+  }
+  pn.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(.6)', opacity: 0 }], { duration: 300, fill: 'both' }).finished.then(() => pn.remove());
+  [660, 830, 990, 1320].forEach((f, i) => blip(.05 + i * .09, f, .35, .05, 'sine'));
+  confetti();
+  S.st.forEach(s => s.seat = map[s.id] || null);
+  S.undo = before; S.last = Date.now();
+  save();
+  busy = false; app.classList.remove('busy'); $('#ab').classList.remove('live');
+  toks.forEach(t => { t.el.style.opacity = ''; t.el.classList.remove('fly'); });
+  if (pendingRender) { pendingRender = false; renderRoom(); } else { syncToks(false); status(); }
+}
+// жижиг өнгөт цаас (нэг ширээ сугалагдах бүрт)
+function burst(c) {
+  if (RM.matches) return;
+  const box = d.createElement('div'); box.className = 'confetti'; room.appendChild(box);
+  const all = [];
+  for (let i = 0; i < 26; i++) {
+    const e = d.createElement('i'); e.style.background = DOT[i % DOT.length]; if (i % 3 === 0) e.style.borderRadius = '50%'; box.appendChild(e);
+    const a = Math.random() * Math.PI * 2, v = G.s * (1 + Math.random() * 1.6);
+    all.push(e.animate([{ transform: `translate(${c.x}px,${c.y}px) rotate(0) scale(.5)`, opacity: 1 }, { transform: `translate(${c.x + Math.cos(a) * v}px,${c.y + Math.sin(a) * v + G.s * .6}px) rotate(${(Math.random() - .5) * 720}deg) scale(1)`, opacity: 0 }], { duration: 700 + Math.random() * 400, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'both' }).finished);
+  }
+  Promise.all(all).then(() => box.remove(), () => box.remove());
+}
 function undo() {
   if (busy || !S.undo) return;
   S.st.forEach(s => { if (s.id in S.undo) { s.seat = S.undo[s.id]; } });
@@ -491,6 +661,9 @@ function act(a, b) {
     case 'close': return closeSheet();
     case 'bycount': return byCount();
     case 'editdone': mode = ''; save(); return renderRoom();
+    case 'mode-desk': case 'mode-all': S.opt.mode = a.slice(5); save(); return status();
+    case 'rvpause': RV.paused = !RV.paused; return rvFoot();
+    case 'rvskip': RV.skip = true; RV.paused = false; return rvFoot();
     case 'swapcancel': mode = ''; swapFrom = null; syncToks(false); return status();
   }
 }
