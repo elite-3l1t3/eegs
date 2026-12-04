@@ -327,6 +327,9 @@ w('10bangi/index.html',f'''<!DOCTYPE html>
 </body>
 </html>
 ''')
+# ---------------- invite: багийн урилга (eegs.blog/invite?Нэр) ----------------
+# Эх файл: handoff/invite.html (дан HTML, CSS/JS дотроо). ?Kaizo гэх мэтээр нэрийг URL-аас уншина. noindex, sitemap-д ороогүй.
+w('invite/index.html',open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'invite.html'),encoding='utf-8').read())
 # ---------------- sitemap ----------------
 import datetime
 TODAY=datetime.date.today().isoformat()
