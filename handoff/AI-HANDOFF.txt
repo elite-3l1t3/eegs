@@ -176,3 +176,14 @@ Camera: front camera is shown mirrored, back/USB cameras are shown as they are; 
 buttons override it (saved). Upside-down frames are rotated before face detection.
 Privacy: photos never leave the device. Students are kept in sessionStorage, or localStorage only if the teacher turns on
 "Энэ дэлгэц дээр хадгалах". Faces are only located and cropped, never identified.
+
+14. INVITE (eegs.blog/invite?Name) - TEAM INVITATION PAGE
+Source: handoff/invite.html (one self-contained file: CSS + JS inline). build.py copies it to invite/index.html.
+Edit handoff/invite.html, then run build.py. noindex, not in the sitemap.
+The name comes from the URL: /invite?Kaizo, /invite?name=Kaizo or /invite#Kaizo (URL-encoded Cyrillic works).
+It is cleaned and shown only via textContent (max 32 chars). No name -> "Эрхэм хөгжүүлэгч".
+Flow: sealed card with "НЭЭХ" seal -> seal bursts -> name decodes letter by letter -> letter paragraphs -> stamp
+-> "Урилгыг хүлээн авах" -> member pass card + Discord / Roblox links. Tapping the letter skips the animation.
+Sound is WebAudio (no files), mute button top right (localStorage eg-inv-mute). prefers-reduced-motion shows it all at once.
+Accepting does NOT send anything anywhere; the page tells the person to reply on Discord.
+The letter text is the owner's wording; keep it as given.
