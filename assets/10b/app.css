@@ -123,6 +123,9 @@ noscript p{padding:2rem;text-align:center}
 .who{min-height:1.6em;max-width:calc(var(--rw)*1.12);padding:0 .6em;border-radius:99px;font-weight:900;font-size:calc(var(--rw)*.12 + .45rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who:empty{visibility:hidden}
 .reel.won .who{background:var(--acc);border:2.5px solid var(--ol);animation:pop .3s cubic-bezier(.3,1.6,.5,1)}
+.desk.hop::after{content:"";position:absolute;inset:-.4rem;border-radius:inherit;border:4px solid var(--acc);background:color-mix(in srgb,var(--acc) 25%,transparent)}
+.rv-h em{font-style:normal}
+.rv-h em.roll{opacity:.75}
 .desk.now::after{content:"";position:absolute;inset:-.5rem;border-radius:inherit;border:4px solid var(--acc2);animation:nowr 1s ease-in-out infinite alternate}
 @keyframes nowr{from{opacity:.35}to{opacity:1}}
 .busy .ab.live{pointer-events:auto}.busy .ab.live .btn{opacity:1}
