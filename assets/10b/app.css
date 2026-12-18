@@ -1,6 +1,6 @@
 /* 10Б анги - суудал солих. Гэгээлэг, дулаахан cartoon загвар. Ухаалаг самбар (16:9, мэдрэгчтэй) дээр ажиллахаар хийсэн.
    Өнгөний загвар: html[data-theme] = sun | peach | mint | sky | night */
-:root,[data-theme=sun]{--bg:#fff3d6;--paper:#fffaf0;--ink:#2b2340;--mut:#6d6380;--ol:#2b2340;--acc:#ffc233;--acc-ink:#2b2340;--acc2:#ff7a59;--floor:#ffe6ad;--dots:rgba(232,160,60,.22);--wood:#eaa65c;--wood2:#c9833d;--board:#2f6c53;--seat:#fff4dc;--ok:#1f9e6e;--bad:#e0443a}
+:root,[data-theme=sun]{--bg:#fff3d6;--paper:#fffaf0;--ink:#2b2340;--mut:#6d6380;--ol:#2b2340;--acc:#ffc233;--acc-ink:#2b2340;--acc2:#ff7a59;--floor:#ffe6ad;--dots:rgba(232,160,60,.22);--wood:#eaa65c;--wood2:#c9833d;--board:#2f6c53;--seat:#fff4dc;--ok:#157a53;--bad:#c8352c}
 [data-theme=peach]{--bg:#ffe9e1;--paper:#fff8f5;--acc:#ff9b78;--acc2:#7a5cff;--floor:#ffd3c4;--dots:rgba(255,120,90,.18);--wood:#e9a877;--wood2:#c97f4f;--seat:#fff1ea}
 [data-theme=mint]{--bg:#e2f8ec;--paper:#f6fffa;--acc:#45d6a4;--acc2:#ff7a59;--floor:#c4efd9;--dots:rgba(40,170,120,.16);--wood:#e3b06f;--wood2:#c08a45;--seat:#effcf5}
 [data-theme=sky]{--bg:#e1f1ff;--paper:#f6fbff;--acc:#5cc0ff;--acc2:#ffb020;--floor:#c8e4ff;--dots:rgba(60,140,230,.16);--wood:#e8ad66;--wood2:#c4863f;--seat:#eef7ff}
@@ -83,7 +83,7 @@ noscript p{padding:2rem;text-align:center}
 .fc{position:relative;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:var(--h,#ffb020);border:calc(var(--s,6rem)*.035 + 1px) solid #fff;box-shadow:0 0 0 var(--bw) var(--ol),0 calc(var(--s,6rem)*.05) 0 var(--bw) var(--ol)}
 .tok .fc{position:absolute;left:12%;top:2%;width:76%;aspect-ratio:1}
 .fc img{width:100%;height:100%;object-fit:cover;pointer-events:none}
-.fc b{font-weight:900;color:#fff;font-size:calc(var(--s,6rem)*.32);text-shadow:0 2px 0 rgba(43,35,64,.55)}
+.fc b{font-weight:900;color:#2b2340;font-size:calc(var(--s,6rem)*.32);text-shadow:0 1px 0 rgba(255,255,255,.5)}
 .tok .nm{position:absolute;left:50%;top:calc(var(--s)*.74);transform:translateX(-50%);max-width:118%;padding:0 .45em;border-radius:99px;background:var(--paper);border:2.5px solid var(--ol);font-weight:900;font-size:max(.68rem,calc(var(--s)*.14));line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
 .tok .nm:empty{display:none}
 .tok .lk{position:absolute;right:4%;top:-2%;width:calc(var(--s)*.3);height:calc(var(--s)*.3);padding:calc(var(--s)*.05);border-radius:50%;background:var(--acc);border:2.5px solid var(--ol);color:var(--ol);stroke-width:3}
@@ -123,14 +123,18 @@ noscript p{padding:2rem;text-align:center}
 .who{min-height:1.6em;max-width:calc(var(--rw)*1.12);padding:0 .6em;border-radius:99px;font-weight:900;font-size:calc(var(--rw)*.12 + .45rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who:empty{visibility:hidden}
 .reel.won .who{background:var(--acc);border:2.5px solid var(--ol);animation:pop .3s cubic-bezier(.3,1.6,.5,1)}
+.desk.hop::after{content:"";position:absolute;inset:-.4rem;border-radius:inherit;border:4px solid var(--acc);background:color-mix(in srgb,var(--acc) 25%,transparent)}
+.rv-h em{font-style:normal}
+.rv-h em.roll{opacity:.75}
 .desk.now::after{content:"";position:absolute;inset:-.5rem;border-radius:inherit;border:4px solid var(--acc2);animation:nowr 1s ease-in-out infinite alternate}
 @keyframes nowr{from{opacity:.35}to{opacity:1}}
 .busy .ab.live{pointer-events:auto}.busy .ab.live .btn{opacity:1}
 .ab .seg.md button{min-height:3rem;font-size:.95rem}
 /* хоосон үе */
 .empty{position:absolute;inset:12% 10% auto;z-index:4;display:grid;justify-items:center;text-align:center;gap:.5rem;padding:2rem 2rem 1.6rem;border-radius:1.6rem;background:var(--paper);border:var(--bw) solid var(--ol);box-shadow:0 .5rem 0 var(--ol)}
-.empty h1{margin:0;font-size:2.6rem;font-weight:900;line-height:1.1}
-.empty h1 span{background:var(--acc);padding:0 .25em;border-radius:.4em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.empty h2{margin:0;font-size:2.6rem;font-weight:900;line-height:1.1}
+.empty h2 span{background:var(--acc);padding:0 .25em;border-radius:.4em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .empty p{margin:0;max-width:40em;font-weight:600}
 .empty .row{margin:1rem 0 .4rem}
 
@@ -140,7 +144,7 @@ noscript p{padding:2rem;text-align:center}
 .ab .hint b{color:var(--ink)}
 .busy .ab{pointer-events:none}.busy .ab .btn{opacity:.5}
 .busy .tb .ib{pointer-events:none;opacity:.5}
-@media(max-width:700px){.ab{flex-wrap:wrap;gap:.5rem}.ab .hint{order:-1;flex-basis:100%}.ab .btn.big{flex:1;padding:0 1.2rem;font-size:1.15rem;min-height:3.8rem}.ab .btn.ghost span{display:none}.ab .seg.md{order:-1;flex-basis:100%}.ab .seg.md button{flex:1;justify-content:center;text-align:center}.empty{inset:6% 3% auto;padding:1.2rem}.empty h1{font-size:1.8rem}.brand small{display:none}.board{left:10%;right:10%}}
+@media(max-width:700px){.ab{flex-wrap:wrap;gap:.5rem}.ab .hint{order:-1;flex-basis:100%}.ab .btn.big{flex:1;padding:0 1.2rem;font-size:1.15rem;min-height:3.8rem}.ab .btn.ghost span{display:none}.ab .seg.md{order:-1;flex-basis:100%}.ab .seg.md button{flex:1;justify-content:center;text-align:center}.empty{inset:6% 3% auto;padding:1.2rem}.empty h2{font-size:1.8rem}.brand small{display:none}.board{left:10%;right:10%}}
 
 /* хажуугийн самбар */
 .scrim{position:fixed;inset:0;z-index:30;background:rgba(43,35,64,.35);opacity:0;transition:opacity .25s}

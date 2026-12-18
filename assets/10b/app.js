@@ -15,10 +15,10 @@ const L = (mn, en) => EN ? en : mn;
 /* ---------- төлөв ---------- */
 const S = {
   // салаа бүр (зүүнээс баруун): n - ширээний тоо (урдаас хойш), per - нэг ширээнд суух хүн
-  lay: { cols: [{ n: 5, per: 2 }, { n: 7, per: 2 }, { n: 5, per: 2 }], off: [] },
+  lay: { cols: [{ n: 10, per: 1 }, { n: 12, per: 1 }, { n: 10, per: 1 }], off: [] },
   opt: { fresh: true, front: true, sound: true, save: false, speed: 1, theme: 'sun', name: '', mode: 'desk' },
   cam: { mirror: null, rot: false },
-  expect: 0,
+  expect: 31,
   st: [],          // {id, no, name, face, seat, lock}
   undo: null,      // {id: seat|null} сүүлийн солилтын өмнөх байдал
   last: 0,         // сүүлд сольсон цаг
@@ -29,10 +29,12 @@ function load() {
     const c = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
     if (c) {
       const l = c.lay || {};
-      if (Array.isArray(l.cols)) S.lay.cols = l.cols;
+      // өмнөх анхдагч (5, 7, 5 ширээ x 2) хэвээр байсан бол шинэ анхдагч руу шилжүүлнэ
+      const oldDef = !c.v && Array.isArray(l.cols) && JSON.stringify(l.cols) === '[{"n":5,"per":2},{"n":7,"per":2},{"n":5,"per":2}]' && !(l.off || []).length;
+      if (Array.isArray(l.cols) && !oldDef) S.lay.cols = l.cols;
       else if (l.rows && !(l.rows === 5 && l.cols === 3 && l.per === 2)) S.lay.cols = Array.from({ length: l.cols || 3 }, () => ({ n: l.rows, per: l.per || 2 })); // хуучин хэлбэрээс
-      if (Array.isArray(l.off) && Array.isArray(l.cols)) S.lay.off = l.off;
-      Object.assign(S.opt, c.opt || {}); Object.assign(S.cam, c.cam || {}); S.expect = +c.expect || 0;
+      if (Array.isArray(l.off) && Array.isArray(l.cols) && !oldDef) S.lay.off = l.off;
+      Object.assign(S.opt, c.opt || {}); Object.assign(S.cam, c.cam || {}); S.expect = oldDef ? 31 : c.v ? +c.expect || 0 : +c.expect || 31;
     }
   } catch (e) { }
   try {
@@ -50,7 +52,8 @@ function load() {
   normalize();
 }
 function save() {
-  try { localStorage.setItem(CFG_KEY, JSON.stringify({ lay: S.lay, opt: S.opt, cam: S.cam, expect: S.expect })); } catch (e) { }
+  pruneFaces();
+  try { localStorage.setItem(CFG_KEY, JSON.stringify({ v: 2, lay: S.lay, opt: S.opt, cam: S.cam, expect: S.expect })); } catch (e) { }
   const s = store(); if (!s) return;
   try {
     s.setItem(ST_KEY, JSON.stringify({ st: S.st, last: S.last }));
@@ -80,6 +83,24 @@ function normalize() {
   S.lay.off = S.lay.off.filter(exists);
 }
 const byId = id => S.st.find(s => s.id === id);
+// нүүрний зураг: data URL-ыг нэг удаа Blob болгоод бүх газар нэг URL ашиглана (DOM-д урт текст давхардахгүй, RAM хэмнэнэ)
+const FURL = new Map(); // id -> {src, url}
+function faceSrc(s) {
+  if (!s.face) return '';
+  const e = FURL.get(s.id);
+  if (e && e.src === s.face) return e.url;
+  let url = s.face;
+  try {
+    const i = s.face.indexOf(','), bin = atob(s.face.slice(i + 1)), a = new Uint8Array(bin.length);
+    for (let k = 0; k < bin.length; k++) a[k] = bin.charCodeAt(k);
+    url = URL.createObjectURL(new Blob([a], { type: s.face.slice(5, s.face.indexOf(';')) || 'image/jpeg' }));
+  } catch (err) { }
+  if (e && e.url.startsWith('blob:')) URL.revokeObjectURL(e.url);
+  FURL.set(s.id, { src: s.face, url });
+  return url;
+}
+function pruneFaces() { for (const [id, e] of FURL) if (!S.st.some(s => s.id === id && s.face === e.src)) { if (e.url.startsWith('blob:')) URL.revokeObjectURL(e.url); FURL.delete(id); } }
+const faceImg = s => s.face ? `<img src="${faceSrc(s)}" alt="" draggable="false">` : `<b>${s.no}</b>`;
 const label = s => s.name ? s.name : '#' + s.no;
 const className = () => S.opt.name || L('10Б анги', 'Class 10B');
 // cartoon өнгөнүүд (зураггүй сурагчийн дугуй)
@@ -115,21 +136,21 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const app = $('#app');
 function shell() {
   app.innerHTML = `
-<header class="tb">
+<header class="tb"><h1 class="vh">${esc(className())} · ${L('Суудал солих', 'Seat shuffle')}</h1>
   <a class="brand" href="${ROOT}"><img src="${ROOT}assets/img/logo-mark.webp" width="36" height="37" alt=""><span><b>${esc(className())}</b><small>${L('Суудал солих', 'Seat shuffle')}</small></span></a>
   <div class="stats" id="stats"></div>
   <div class="tools">
-    <button class="ib" type="button" data-a="cam">${I('cam')}<span>${L('Камер', 'Camera')}</span></button>
-    <button class="ib" type="button" data-a="roster">${I('users')}<span>${L('Сурагчид', 'Students')}</span></button>
-    <button class="ib" type="button" data-a="set">${I('set')}<span>${L('Тохиргоо', 'Settings')}</span></button>
+    <button class="ib" type="button" data-a="cam" aria-label="${L('Камер', 'Camera')}">${I('cam')}<span>${L('Камер', 'Camera')}</span></button>
+    <button class="ib" type="button" data-a="roster" aria-label="${L('Сурагчид', 'Students')}">${I('users')}<span>${L('Сурагчид', 'Students')}</span></button>
+    <button class="ib" type="button" data-a="set" aria-label="${L('Тохиргоо', 'Settings')}">${I('set')}<span>${L('Тохиргоо', 'Settings')}</span></button>
     <button class="ib sq" type="button" data-a="fs" aria-label="${L('Бүтэн дэлгэц', 'Full screen')}">${I(d.fullscreenElement ? 'fsx' : 'fs')}</button>
-    <button class="ib sq lang" type="button" data-a="lang" aria-label="${EN ? 'Монгол хэл рүү шилжих' : 'Switch to English'}">${EN ? 'MN' : 'EN'}</button>
+    <button class="ib sq lang" type="button" data-a="lang" aria-label="${EN ? 'MN - Монгол хэл рүү шилжих' : 'EN - Switch to English'}">${EN ? 'MN' : 'EN'}</button>
   </div>
 </header>
 <main class="stage"><div class="room" id="room"></div></main>
 <footer class="ab" id="ab"></footer>
 <div class="scrim" id="scrim" hidden></div>
-<aside class="sheet" id="sheet" aria-modal="true" role="dialog" hidden></aside>
+<div class="sheet" id="sheet" aria-modal="true" role="dialog" aria-labelledby="shT" hidden></div>
 <section class="cam" id="cam" role="dialog" aria-modal="true" aria-label="${L('Камераар бүртгэх', 'Register with camera')}" hidden></section>
 <div class="modal" id="modal" hidden></div>
 <p class="toast" id="toast" role="status" aria-live="polite"></p>`;
@@ -146,14 +167,15 @@ function geom() {
   const W = room.clientWidth, H = room.clientHeight;
   const C = S.lay.cols, rows = maxN();
   const bh = Math.max(30, Math.min(58, H * .07)), top = bh + Math.max(14, H * .03);
-  const uW = C.reduce((a, c) => a + c.per + .2, 0) + (C.length - 1) * .55, uH = rows * 1.3 + (rows - 1) * .22;
+  const rg = rows > 8 ? .1 : .22; // эгнээ хоорондын зай: олон эгнээтэй бол багасгаж суудлыг томруулна
+  const uW = C.reduce((a, c) => a + c.per + .2, 0) + (C.length - 1) * .55, uH = rows * 1.3 + (rows - 1) * rg;
   const s = Math.max(26, Math.min((W - 16) / uW, (H - top - 8) / uH, 190));
   const gw = uW * s, gh = uH * s, ox = (W - gw) / 2, oy = top + Math.max(0, (H - top - gh) / 2);
   const seats = {}, desks = [];
   let dx = ox;
   C.forEach((col, c) => {
     for (let r = 0; r < col.n; r++) {
-      const dy = oy + r * 1.52 * s;
+      const dy = oy + r * (1.3 + rg) * s;
       desks.push({ x: dx, y: dy, w: (col.per + .2) * s, r, c });
       for (let i = 0; i < col.per; i++) seats[key(r, c, i)] = { x: dx + .1 * s + i * s, y: dy + .24 * s };
     }
@@ -207,8 +229,7 @@ const seatName = k => { const [r, c, i] = parse(k); return EN ? `column ${c + 1}
 const when = t => { const x = new Date(t), hm = String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0'); return EN ? x.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ', ' + hm : `${x.getMonth() + 1}-р сарын ${x.getDate()}, ${hm}`; };
 
 function tokHTML(s) {
-  const f = s.face ? `<img src="${s.face}" alt="" draggable="false">` : `<b>${s.no}</b>`;
-  return `<i class="fc" style="--h:${dot(s.no)}">${f}</i><span class="nm">${s.face || s.name ? esc(label(s)) : ''}</span>${s.lock ? I('lock', 'lk') : ''}`;
+  return `<i class="fc" style="--h:${dot(s.no)}">${faceImg(s)}</i><span class="nm">${s.face || s.name ? esc(label(s)) : ''}</span>${s.lock ? I('lock', 'lk') : ''}`;
 }
 // DOM-ын картуудыг төлөвтэй тааруулна. anim=false бол шууд байранд нь тавина
 function syncToks(anim) {
@@ -272,7 +293,7 @@ function status() {
   else if (n > seats) hint = `<span class="bad">${L(`Суудал хүрэлцэхгүй байна: ${n} сурагч, ${seats} суудал. Тохиргооноос ширээ нэмнэ үү.`, `Not enough seats: ${n} students, ${seats} seats. Add desks in Settings.`)}</span>`;
   else if (loose) hint = L(`${loose} сурагч суудалгүй байна. "Суудал солих" дарна уу.`, `${loose} students have no seat. Press "Shuffle seats".`);
   else if (S.last) hint = L('Сүүлд сольсон: ', 'Last shuffle: ') + when(S.last);
-  ab.innerHTML = `<button class="btn ghost" type="button" data-a="undo"${S.undo ? '' : ' disabled'}>${I('undo')}<span>${L('Буцаах', 'Undo')}</span></button>
+  ab.innerHTML = `<button class="btn ghost" type="button" data-a="undo" aria-label="${L('Буцаах', 'Undo')}"${S.undo ? '' : ' disabled'}>${I('undo')}<span>${L('Буцаах', 'Undo')}</span></button>
 <p class="hint" role="status">${hint}</p>
 <div class="seg md" role="group" aria-label="${L('Солих хэлбэр', 'Shuffle style')}"><button type="button" data-a="mode-desk" aria-pressed="${S.opt.mode === 'desk'}">${L('Ширээ ширээгээр', 'Desk by desk')}</button><button type="button" data-a="mode-all" aria-pressed="${S.opt.mode === 'all'}">${L('Бүгд нэг дор', 'All at once')}</button></div>
 <button class="btn pri big" type="button" data-a="spin"${!n || n > seats ? ' disabled' : ''}>${I('spin')}<span>${L('Суудал солих', 'Shuffle seats')}</span></button>`;
@@ -281,7 +302,7 @@ function status() {
 function emptyState() {
   if ($('#empty') || !room) return;
   const e = d.createElement('div'); e.className = 'empty'; e.id = 'empty';
-  e.innerHTML = `<h1>${L('Суудлаа <span>сольцгооё!</span>', "Let's <span>shuffle seats!</span>")}</h1>
+  e.innerHTML = `<h2>${L('Суудлаа <span>сольцгооё!</span>', "Let's <span>shuffle seats!</span>")}</h2>
 <p>${L('Камерт бүх сурагч харагдахаар зогсоод зураг авна. Нүүр бүрийг олж бүртгээд, дараа нь суудлыг санамсаргүйгээр хуваарилна.', 'Stand so every student is in view of the camera and take a photo. Each face is found and registered, then seats are assigned at random.')}</p>
 <div class="row"><button class="btn pri big" type="button" data-a="cam">${I('cam')}<span>${L('Камераар бүртгэх', 'Register with camera')}</span></button>
 <button class="btn" type="button" data-a="bycount">${L('Камергүйгээр, тоогоор', 'Without camera, by number')}</button></div>
@@ -463,7 +484,7 @@ function rvFoot(left) {
 <button class="btn" type="button" data-a="rvskip"${RV.skip ? ' disabled' : ''}>${L('Үлдсэнийг шууд суулгах', 'Seat the rest now')}</button>`;
 }
 const deskName = (r, c) => EN ? `Column ${c + 1} · desk ${r + 1}` : `${c + 1}-р салаа · ${r + 1}-р ширээ`;
-const faceTile = (s, extra = '') => `<i class="fc" style="--h:${dot(s.no)}">${s.face ? `<img src="${s.face}" alt="" draggable="false">` : `<b>${s.no}</b>`}</i>${extra}`;
+const faceTile = (s, extra = '') => `<i class="fc" style="--h:${dot(s.no)}">${faceImg(s)}</i>${extra}`;
 // токеныг самбарын (панелын) нэг цэгээс эхлүүлэх параметр: дугуйн төв (tx,ty), дугуйн диаметр dia
 function tokAt(tx, ty, dia) { const k = dia / (G.s * .76); return { x: tx - G.s * .5, y: ty - G.s * .53 + k * G.s * .13, a: 0, r: 0, k }; }
 function rel(el) { const a = el.getBoundingClientRect(), b = room.getBoundingClientRect(); return { x: a.left - b.left + a.width / 2, y: a.top - b.top + a.height / 2, w: a.width }; }
@@ -481,7 +502,7 @@ async function spinDesks(map, before, movers) {
     const id = occ[k];
     desks[desks.length - 1].cells.push({ k, id, type: !isOn(k) ? 'off' : !id ? 'empty' : moverIds.has(id) ? 'spin' : 'lock' });
   }
-  const todo = desks.filter(dk => dk.cells.some(c => c.type === 'spin'));
+  const todo = shuffle(desks.filter(dk => dk.cells.some(c => c.type === 'spin'))); // ширээнүүдийг санамсаргүй дарааллаар
   let pool = shuffle(movers.map(s => s.id));
   $$('.seat.hit', room).forEach(e => e.classList.remove('hit'));
   $('#ringmsg') && ($('#ringmsg').hidden = true);
@@ -539,17 +560,41 @@ async function spinDesks(map, before, movers) {
   }));
 
   // 2) ширээ бүрийг ээлжлэн сугална
-  const E1 = bez(.12, .6, .18, 1);
+  const E1 = bez(.12, .6, .18, 1), flights = [];
   for (let di = 0; di < todo.length; di++) {
     const dk = todo[di];
     if (RV.skip) break;
     await hold();
+    // олон ширээтэй үед дунд хэсгийг хурдасгана: эхний 2, сүүлийн 2 ширээ бүтэн удаан
+    const fast = todo.length > 10 && di >= 2 && di < todo.length - 2, ms2 = msp * (fast ? .5 : 1);
     let rw = place(dk);
-    $$('.desk.now', room).forEach(e => e.classList.remove('now'));
-    const de = room.querySelector(`[data-desk="${dk.r}-${dk.c}"]`); if (de) de.classList.add('now');
     const spins = dk.cells.filter(c => c.type === 'spin');
-    pn.innerHTML = `<p class="rv-h"><span>${di + 1}/${todo.length}</span>${deskName(dk.r, dk.c).split(' · ').map(t => `<i>${t}</i>`).join(' · ')}</p><div class="reels">${dk.cells.map((c, j) => `<div class="reel ${c.type}" data-j="${j}"><div class="win"><div class="strip"></div></div><span class="who"></span></div>`).join('')}</div>`;
+    const title = (r, c) => deskName(r, c).split(' · ').map(t => `<i>${t}</i>`).join(' · ');
+    pn.innerHTML = `<p class="rv-h"><span>${di + 1}/${todo.length}</span><em id="rvT">${title(dk.r, dk.c)}</em></p><div class="reels">${dk.cells.map((c, j) => `<div class="reel ${c.type}" data-j="${j}"><div class="win"><div class="strip"><div class="tile"><i class="fc none"></i></div></div></div><span class="who"></span></div>`).join('')}</div>`;
     rw = keepIn();
+    // санамсаргүй салаа, ширээ: гэрэл үлдсэн ширээнүүдээр гүйж, сугалагдсан ширээн дээр зогсоно
+    const left = todo.slice(di), tEl = $('#rvT');
+    if (left.length > 1) {
+      const n = fast ? 6 : 10;
+      let prev = null, last = null;
+      tEl.classList.add('roll');
+      for (let h = 0; h < n && !RV.skip; h++) {
+        let hd = h === n - 1 ? dk : left[rnd(left.length)];
+        if (h < n - 1 && hd === last) hd = left[(left.indexOf(hd) + 1) % left.length];
+        if (h === n - 2 && hd === dk) hd = left[(left.indexOf(dk) + 1) % left.length];
+        last = hd;
+        const el = room.querySelector(`[data-desk="${hd.r}-${hd.c}"]`);
+        if (prev) prev.classList.remove('hop');
+        if (el) el.classList.add('hop'); prev = el;
+        tEl.innerHTML = title(hd.r, hd.c);
+        blip(0, 880 + h * 45, .03, .03, 'square');
+        await sleep((45 + h * h * 2.2) * ms2);
+      }
+      if (prev) prev.classList.remove('hop');
+      tEl.classList.remove('roll'); tEl.innerHTML = title(dk.r, dk.c);
+    }
+    const de = room.querySelector(`[data-desk="${dk.r}-${dk.c}"]`); if (de) de.classList.add('now');
+    blip(0, 1175, .12, .05, 'sine');
     // туузууд
     const anims = [];
     let si = 0;
@@ -562,7 +607,7 @@ async function spinDesks(map, before, movers) {
       ids.push(c.id); if (others.length) ids.push(others[rnd(others.length)]); // зогссоны доор дараагийнх нь харагдана
       strip.innerHTML = ids.map(id => `<div class="tile">${faceTile(byId(id))}</div>`).join('');
       const last = si === spins.length - 1, end = n, over = last && spins.length > 1 ? .55 : .2;
-      const T = rw, du = (1500 + si * 1000 + (last && spins.length > 1 ? 600 : 0)) * msp;
+      const T = rw, du = (1500 + si * 1000 + (last && spins.length > 1 ? 600 : 0)) * ms2;
       const an = strip.animate([
         { transform: 'translateY(0px)', easing: 'cubic-bezier(.12,.6,.18,1)' },
         { transform: `translateY(${-(end + over) * T}px)`, offset: .86, easing: 'cubic-bezier(.45,0,.35,1)' },
@@ -584,9 +629,9 @@ async function spinDesks(map, before, movers) {
     RV.left = pool.length; rvFoot();
     [523, 659, 784].forEach((f, i) => blip(.04 + i * .07, f, .3, .045, 'sine'));
     burst(rel(pn));
-    await sleep(300 * msp);
-    // 3) шалгарсан хүмүүс ширээ рүүгээ нисэнэ
-    await Promise.all(spins.map((c, i) => {
+    await sleep(300 * ms2);
+    // 3) шалгарсан хүмүүс ширээ рүүгээ нисэнэ (олон ширээтэй үед нисэж байх зуур дараагийн ширээг эхлүүлнэ)
+    const flyP = Promise.all(spins.map((c, i) => {
       const reel = pn.querySelector(`[data-j="${dk.cells.indexOf(c)}"]`), fc = reel.querySelector('.tile:nth-last-child(2) .fc') || reel;
       const p0 = rel(fc), t = toks.get(c.id), from = tokAt(p0.x, p0.y, p0.w), q = seatP(c.k);
       const end = { ...q, a: 0, r: 0 }, mid = { x: (from.x + q.x) / 2, y: Math.min(from.y, q.y) - G.s * .8, a: 0, r: 0, k: 1.35 };
@@ -594,16 +639,18 @@ async function spinDesks(map, before, movers) {
       const an = t.el.animate([
         { transform: tf(from), opacity: 1 }, { transform: tf(mid), opacity: 1, offset: .45 },
         { transform: tf({ ...end, k: .82 }), opacity: 1, offset: .8 }, { transform: tf({ ...end, k: 1.1 }), opacity: 1, offset: .9 }, { transform: tf(end), opacity: 1 }],
-        { duration: 820 * msp, delay: i * 140 * msp, easing: 'cubic-bezier(.35,.1,.25,1)', fill: 'both' });
-      blip((i * 140 + 820 * .8) * msp / 1000, 620 + i * 120, .1, .05);
+        { duration: 820 * ms2, delay: i * 140 * ms2, easing: 'cubic-bezier(.35,.1,.25,1)', fill: 'both' });
+      blip((i * 140 + 820 * .8) * ms2 / 1000, 620 + i * 120, .1, .05);
       return an.finished.then(() => {
         t.el.style.transform = tf(q); t.el.style.opacity = ''; an.cancel(); t.el.classList.remove('fly');
         const se = room.querySelector(`[data-seat="${c.k}"]`); if (se) { se.classList.remove('hit'); void se.offsetWidth; se.classList.add('hit'); }
       }, () => { });
     }));
-    if (de) de.classList.remove('now');
-    await sleep(380 * msp);
+    flights.push(flyP.then(() => { if (de) de.classList.remove('now'); }));
+    if (fast) await sleep(150 * ms2);
+    else { await flyP; await sleep(380 * ms2); }
   }
+  await Promise.all(flights);
 
   // 4) "шууд" дарсан бол үлдсэнийг хурдан суулгана
   if (RV.skip) {
@@ -756,11 +803,11 @@ function closeSheet() {
   if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
 }
 app.addEventListener('pointerdown', e => { if (e.target.id === 'scrim') closeSheet(); });
-const head = t => `<div class="sh-h"><h2>${t}</h2><button class="ib sq" type="button" data-a="close" aria-label="${L('Хаах', 'Close')}">${I('x')}</button></div>`;
+const head = t => `<div class="sh-h"><h2 id="shT">${t}</h2><button class="ib sq" type="button" data-a="close" aria-label="${L('Хаах', 'Close')}">${I('x')}</button></div>`;
 
 function openRoster() {
   const n = S.st.length;
-  const cards = S.st.map(s => `<li data-id="${s.id}"><i class="fc" style="--h:${dot(s.no)}">${s.face ? `<img src="${s.face}" alt="" draggable="false">` : `<b>${s.no}</b>`}</i>
+  const cards = S.st.map(s => `<li data-id="${s.id}"><i class="fc" style="--h:${dot(s.no)}">${faceImg(s)}</i>
 <input type="text" value="${esc(s.name || '')}" placeholder="#${s.no}" maxlength="24" aria-label="${L('Нэр', 'Name')} #${s.no}" enterkeyhint="done" autocomplete="off">
 <button class="ib sq sm" type="button" data-del="${s.id}" aria-label="${L('Хасах', 'Remove')} ${esc(label(s))}">${I('x')}</button></li>`).join('');
   const exp = S.expect ? (n === S.expect ? `<span class="ok">${L('Бүгд бүртгэгдсэн', 'Everyone registered')}</span>` : `<span class="bad">${n < S.expect ? L(`${S.expect - n} сурагч дутуу`, `${S.expect - n} missing`) : L(`${n - S.expect} илүү`, `${n - S.expect} extra`)}</span>`) : '';
@@ -800,7 +847,7 @@ ${tg('sound', 'Дуу', 'Sound', 'Эргэх, суух үеийн богино �
 function openStudent(id) {
   const s = byId(id); if (!s) return;
   openSheet('st', `${head(L('Сурагч', 'Student'))}
-<div class="stu"><i class="fc xl" style="--h:${dot(s.no)}">${s.face ? `<img src="${s.face}" alt="" draggable="false">` : `<b>${s.no}</b>`}</i>
+<div class="stu"><i class="fc xl" style="--h:${dot(s.no)}">${faceImg(s)}</i>
 <div><p class="mut">#${s.no}${s.seat ? ' · ' + seatName(s.seat) : ' · ' + L('суудалгүй', 'no seat')}</p>
 <input class="in" type="text" data-name="${s.id}" value="${esc(s.name || '')}" placeholder="${L('Нэр бичих', 'Type a name')}" maxlength="24" aria-label="${L('Нэр', 'Name')}" autocomplete="off" enterkeyhint="done"></div></div>
 <div class="col">
@@ -857,7 +904,7 @@ app.addEventListener('change', e => {
     save(); if (o.dataset.o === 'sound' && o.checked) blip(0, 880, .12, .05, 'sine');
     return;
   }
-  if (e.target.matches('[data-cname]')) { S.opt.name = e.target.value.trim().slice(0, 24); save(); const b = $('.brand b'); if (b) b.textContent = className(); d.title = className() + L(' · Суудал солих | ELITE GAME$', ' · Seat shuffle | ELITE GAME$'); return; }
+  if (e.target.matches('[data-cname]')) { S.opt.name = e.target.value.trim().slice(0, 24); save(); const b = $('.brand b'); if (b) b.textContent = className(); d.title = className() + L(' · Суудал солих | ELITE GAME$', ' · Seat shuffle | ELITE GAME$'); const h = $('.tb h1'); if (h) h.textContent = className() + L(' · Суудал солих', ' · Seat shuffle'); return; }
   const inp = e.target.closest('.roster input, [data-name]');
   if (inp) {
     const id = inp.dataset.name || inp.closest('li').dataset.id, s = byId(id); if (!s) return;
@@ -870,7 +917,7 @@ function removeStudent(id) { S.st = S.st.filter(s => s.id !== id); S.undo = null
 function nextNo() { return S.st.reduce((m, s) => Math.max(m, s.no || 0), 0) + 1; }
 function addManual(n) { let no = nextNo(); for (let i = 0; i < n; i++) S.st.push({ id: uid(), no: no++, name: '', face: null, seat: null, lock: false }); save(); syncToks(true); status(); }
 async function byCount() {
-  let v = S.expect || 30;
+  let v = S.expect || 31;
   const ok = await ask(`<p>${L('Ангид хэдэн сурагч байгаа вэ? Сурагч бүрт дугаар өгнө. Дараа нь нэрийг нь бичиж болно.', 'How many students are in the class? Each gets a number; you can type names later.')}</p>
 <div class="step big" data-k="cnt" data-min="1" data-max="60"><button class="ib sq" type="button" data-mst="-1" aria-label="−">−</button><output id="cnt">${v}</output><button class="ib sq" type="button" data-mst="1" aria-label="+">+</button></div>`, L('Үүсгэх', 'Create'), m => {
     m.addEventListener('click', e => { const b = e.target.closest('[data-mst]'); if (!b) return; v = clamp(v + +b.dataset.mst, 1, 60); $('#cnt', m).textContent = v; });
@@ -884,7 +931,7 @@ async function byCount() {
 let modalRes = null;
 function ask(html, ok, init) {
   const m = $('#modal');
-  m.innerHTML = `<div class="box" role="alertdialog" aria-modal="true"><div class="msg">${html.startsWith('<') ? html : `<p>${html}</p>`}</div><div class="row"><button class="btn" type="button" data-m="0">${L('Болих', 'Cancel')}</button><button class="btn pri" type="button" data-m="1">${ok}</button></div></div>`;
+  m.innerHTML = `<div class="box" role="alertdialog" aria-modal="true" aria-labelledby="mMsg"><div class="msg" id="mMsg">${html.startsWith('<') ? html : `<p>${html}</p>`}</div><div class="row"><button class="btn" type="button" data-m="0">${L('Болих', 'Cancel')}</button><button class="btn pri" type="button" data-m="1">${ok}</button></div></div>`;
   m.hidden = false; if (init) init(m.firstElementChild);
   $('[data-m="1"]', m).focus();
   return new Promise(r => { modalRes = r; });
@@ -926,7 +973,7 @@ function detect(bmp, maxW, whole, rot) {
 
 function camShell() {
   const c = $('#cam');
-  c.innerHTML = `<div class="cam-h"><button class="ib sq" type="button" data-c="close" aria-label="${L('Хаах', 'Close')}">${I('back')}</button><h2>${L('Камераар бүртгэх', 'Register with camera')}</h2><span class="chip big" id="camN"></span><button class="ib" type="button" data-c="mirror" aria-pressed="false">${I('mirror')}<span>${L('Толин тусгал', 'Mirror')}</span></button><button class="ib" type="button" data-c="rot" aria-pressed="${!!S.cam.rot}">${I('rot')}<span>${L('Доош нь эргүүлэх', 'Turn upside down')}</span></button><select id="camSel" aria-label="${L('Камер сонгох', 'Choose camera')}" hidden></select></div>
+  c.innerHTML = `<div class="cam-h"><button class="ib sq" type="button" data-c="close" aria-label="${L('Хаах', 'Close')}">${I('back')}</button><h2>${L('Камераар бүртгэх', 'Register with camera')}</h2><span class="chip big" id="camN"></span><button class="ib" type="button" data-c="mirror" aria-label="${L('Толин тусгал', 'Mirror')}" aria-pressed="false">${I('mirror')}<span>${L('Толин тусгал', 'Mirror')}</span></button><button class="ib" type="button" data-c="rot" aria-label="${L('Доош нь эргүүлэх', 'Turn upside down')}" aria-pressed="${!!S.cam.rot}">${I('rot')}<span>${L('Доош нь эргүүлэх', 'Turn upside down')}</span></button><select id="camSel" aria-label="${L('Камер сонгох', 'Choose camera')}" hidden></select></div>
 <div class="cam-v" id="camV"><div class="mir" id="mir"><video id="vid" playsinline muted autoplay></video><canvas id="ov"></canvas></div><div class="cd" id="cd" aria-live="assertive"></div><div class="flash" id="flash"></div><div class="cam-m" id="camM"></div></div>
 <div class="cam-f" id="camF"></div>`;
 }
@@ -941,7 +988,7 @@ async function camOpen() {
 }
 async function camStart(devId) {
   stopStream();
-  const v = { width: { ideal: 3840 }, height: { ideal: 2160 } };
+  const v = { width: { ideal: 2560 }, height: { ideal: 1440 } }; // илрүүлэгч 2560 хүртэл ажилладаг; 4K кадр RAM их иддэг
   if (devId) v.deviceId = { exact: devId }; else v.facingMode = 'user';
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: v });
@@ -980,8 +1027,16 @@ function camView() {
   if (br) { br.setAttribute('aria-pressed', !!S.cam.rot); br.disabled = camState !== 'live'; }
 }
 function stopStream() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } }
+// камер хаахад нүүр илрүүлэгчийг бүрэн унтрааж, түүний санах ойг (хэдэн арван MB) чөлөөлнө
+function freeWorker() {
+  if (!W8) return;
+  try { W8.terminate(); } catch (e) { }
+  W8 = null; w8State = ''; Object.values(w8Wait).forEach(f => f({ t: 'err' })); w8Wait = {};
+}
 function camClose() {
-  camState = ''; stopStream(); cap = null; found = [];
+  camState = ''; stopStream(); freeWorker();
+  if (cap) cap.width = cap.height = 1;
+  cap = null; found = [];
   const c = $('#cam'); c.hidden = true; c.innerHTML = ''; app.classList.remove('camon');
 }
 // видео/зургийг харагдах талбайд багтаана
@@ -1142,7 +1197,7 @@ app.addEventListener('pointerup', e => {
 });
 
 function crop(b) {
-  const o = d.createElement('canvas'), N = 144; o.width = o.height = N;
+  const o = d.createElement('canvas'), N = 128; o.width = o.height = N;
   const g = o.getContext('2d'); g.fillStyle = '#0a1730'; g.fillRect(0, 0, N, N);
   const side = Math.max(b.w, b.h) * 1.7, cx = b.x + b.w / 2, cy = b.y + b.h / 2 - b.h * .05;
   if (mirrorOn()) { g.translate(N, 0); g.scale(-1, 1); } // камерын харагдацтай адил
@@ -1150,7 +1205,7 @@ function crop(b) {
   // зургийн хүрээнээс гарсан хэсгийг тайрна
   const x0 = Math.max(0, sx), y0 = Math.max(0, sy), x1 = Math.min(cap.width, sx + side), y1 = Math.min(cap.height, sy + side);
   if (x1 > x0 && y1 > y0) g.drawImage(cap, x0, y0, x1 - x0, y1 - y0, (x0 - sx) / side * N, (y0 - sy) / side * N, (x1 - x0) / side * N, (y1 - y0) / side * N);
-  return o.toDataURL('image/jpeg', .85);
+  return o.toDataURL('image/jpeg', .82);
 }
 function register() {
   const sel = found.filter(b => b.on);

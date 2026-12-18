@@ -66,7 +66,7 @@ a{color:var(--c2)}
 .env .lbl{position:absolute;left:22px;top:18px;font:700 .7rem var(--f);letter-spacing:.28em;color:var(--mut);text-align:left}
 .env .lbl.r{left:auto;right:22px;top:auto;bottom:18px;text-align:right}
 .seal{position:absolute;left:50%;top:50%;z-index:2;width:clamp(116px,32vw,140px);height:clamp(116px,32vw,140px);transform:translate(-50%,-50%);border:0;padding:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7fd8ff,var(--c3) 55%,var(--c4));box-shadow:0 0 0 6px rgba(5,11,22,.9),0 0 0 8px rgba(79,195,247,.6),0 0 40px rgba(79,195,247,.55);display:grid;place-items:center;animation:beat 1.6s ease-in-out infinite}
-.seal img{width:46%;filter:drop-shadow(0 2px 0 rgba(3,18,37,.5))}
+.seal img{width:46%;height:auto;filter:drop-shadow(0 2px 0 rgba(3,18,37,.5))}
 .seal span{position:absolute;bottom:17%;font:900 .74rem var(--f);letter-spacing:.24em;color:#031225}
 .seal::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:2px solid rgba(79,195,247,.7);animation:ring 1.6s ease-out infinite}
 @keyframes beat{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.06)}}
@@ -100,7 +100,7 @@ a{color:var(--c2)}
 .sig b{display:block;color:var(--ink);font-size:1.25rem;font-weight:900;letter-spacing:.03em}
 .sig small{display:block;color:var(--c2);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.75rem}
 .stamp{flex:none;display:grid;place-items:center;width:clamp(100px,22vw,128px);aspect-ratio:1;border-radius:50%;border:3px solid var(--c2);color:var(--c2);text-align:center;font:900 .68rem/1.25 var(--f);letter-spacing:.16em;text-transform:uppercase;transform:rotate(-12deg);box-shadow:inset 0 0 0 5px rgba(5,11,22,.9),inset 0 0 0 7px rgba(79,195,247,.55);opacity:0}
-.stamp img{width:36%;margin:0 auto 3px}
+.stamp img{width:36%;height:auto;margin:0 auto 3px}
 .rv{opacity:0;transform:translateY(18px)}
 .cta{display:grid;justify-items:center;gap:12px;margin-top:34px;text-align:center}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 34px;border:0;font:800 1.08rem var(--f);letter-spacing:.02em;text-decoration:none;color:var(--ink);background:rgba(79,195,247,.1);box-shadow:inset 0 0 0 1px rgba(79,195,247,.5);clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);transition:filter .15s,transform .1s}
@@ -120,7 +120,7 @@ a{color:var(--c2)}
 @keyframes holo{0%,55%{left:-50%}100%{left:140%}}
 .pass-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .pass-h span{display:flex;align-items:center;gap:10px;font:900 1rem/1.05 var(--f);letter-spacing:.04em}
-.pass-h span img{width:34px}
+.pass-h span img{width:34px;height:auto}
 .pass-h span small{display:block;font-size:.62rem;letter-spacing:.24em;color:var(--c2);font-weight:800}
 .chip{width:44px;height:34px;border-radius:6px;background:linear-gradient(135deg,#d8f4ff,#7fc9ef 45%,#bfe9ff);box-shadow:inset 0 0 0 1px rgba(3,18,37,.35)}
 .pass-n{align-self:center;min-width:0}
@@ -207,7 +207,7 @@ a{color:var(--c2)}
   <div class="env" id="env">
    <div class="half a"><span class="lbl">ELITE GAME$<br><span id="gateTeam">DEVELOPMENT TEAM</span></span></div>
    <div class="half b"><span class="lbl r">ALBAN YOSNY<br>URILGA</span></div>
-   <button class="seal" id="open" type="button" aria-label="Урилгыг нээх"><img src="/assets/img/logo-mark.webp" alt=""><span>НЭЭХ</span></button>
+   <button class="seal" id="open" type="button" aria-label="Урилгыг нээх"><img src="/assets/img/logo-mark.webp" width="64" height="66" alt=""><span>НЭЭХ</span></button>
   </div>
   <p class="hint">Тамга дээр дарж урилгаа нээнэ үү</p>
  </div>
@@ -216,7 +216,7 @@ a{color:var(--c2)}
 <main class="letter" id="letter" hidden>
  <div class="bars" aria-hidden="true"><i></i><i></i><i></i></div>
  <p class="hello rv" id="hello">Сайн байна уу,</p>
- <h1 class="name" id="name"><span class="t" id="nameT"></span><span class="uline" id="uline"></span><span class="shock" id="shock"></span></h1>
+ <h1 class="name" id="name"><span class="t" id="nameT">Эрхэм хөгжүүлэгч</span><span class="uline" id="uline"></span><span class="shock" id="shock"></span></h1>
  <article class="card rv" id="card">
   <p class="rv" id="p1"></p>
   <p class="rv" id="p2"></p>
@@ -224,7 +224,7 @@ a{color:var(--c2)}
   <p class="rv">Хамтран ажиллах сонирхолтой бол хариу мэдэгдэнэ үү.</p>
   <div class="sig rv" id="sig">
    <p>Хүндэтгэсэн,<b>ELITE GAME$</b><small id="sigTeam">Official Development Team</small></p>
-   <div class="stamp" id="stamp" aria-hidden="true"><div><img src="/assets/img/logo-mark.webp" alt="">Official<br>invite</div></div>
+   <div class="stamp" id="stamp" aria-hidden="true"><div><img src="/assets/img/logo-mark.webp" width="40" height="41" alt="">Official<br>invite</div></div>
   </div>
  </article>
  <div class="cta rv" id="cta">
@@ -233,8 +233,8 @@ a{color:var(--c2)}
  </div>
  <section class="terms" id="terms" hidden aria-labelledby="tTitle">
   <p class="kick">Нэгдэхээс өмнө · <b>Гишүүнчлэлийн нөхцөл</b></p>
-  <h2 id="tTitle"></h2>
-  <p class="lead">Хэрэв та ELITE GAME$ <b id="tTeam"></b>-д нэгдэж байгаа бол доорх нөхцөлийг бүрэн уншиж, зөвшөөрнө үү. Нөхцөлийг эцэс хүртэл уншиж дуусаагүй бол зөвшөөрөх боломжгүй.</p>
+  <h2 id="tTitle">Developer Team-ийн гишүүнчлэлийн нөхцөл</h2>
+  <p class="lead">Хэрэв та ELITE GAME$ <b id="tTeam">Developer Team</b>-д нэгдэж байгаа бол доорх нөхцөлийг бүрэн уншиж, зөвшөөрнө үү. Нөхцөлийг эцэс хүртэл уншиж дуусаагүй бол зөвшөөрөх боломжгүй.</p>
   <div class="doc-meta"><span>Хувилбар <b id="tVer"></b></span><span>Хүчин төгөлдөр болсон <b>2026.12.04</b></span><span class="rd" id="tRead" aria-live="polite">Уншсан 0%</span></div>
   <div class="doc-wrap" id="docWrap"><div class="doc" id="doc" tabindex="0" role="document" aria-label="Гишүүнчлэлийн нөхцөл"></div></div>
   <div class="prog" aria-hidden="true"><i id="prog"></i></div>
@@ -254,7 +254,7 @@ a{color:var(--c2)}
  </section>
  <div class="pass-wrap" id="done" hidden>
   <div class="pass" id="pass" role="img" aria-label="">
-   <div class="pass-h"><span><img src="/assets/img/logo-mark.webp" alt="">ELITE GAME$<small id="passTeam">DEVELOPMENT TEAM</small></span><i class="chip"></i></div>
+   <div class="pass-h"><span><img src="/assets/img/logo-mark.webp" width="28" height="29" alt="">ELITE GAME$<small id="passTeam">DEVELOPMENT TEAM</small></span><i class="chip"></i></div>
    <div class="pass-n"><small id="passRole">ГИШҮҮН · ХӨГЖҮҮЛЭГЧ</small><b id="passName"></b></div>
    <div class="pass-f"><span>Mongolia Troll Tower</span><span id="passDate"></span></div>
   </div>
