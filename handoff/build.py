@@ -225,8 +225,14 @@ INDEX=f'''<section class="hero" id="top"><div class="bars" aria-hidden="true"><i
 <li class="rv"><a href="{TT}" target="_blank" rel="noopener"><b>TikTok</b><span>@devnamedelite</span></a></li>
 <li class="rv"><a href="{ROB}" target="_blank" rel="noopener"><b>{t('Roblox групп','Roblox group')}</b><span>{t('Группын ID 35654822','Group ID 35654822')}</span></a></li>
 </ul></div></section>'''
+CHANGED=set()  # агуулга нь үнэхээр өөрчлөгдсөн файлууд (?v= хувилбарын дугаарыг тооцохгүй): sitemap-ийн lastmod-д
 def w(path,s):
-    os.makedirs(os.path.dirname(O+path) or '.',exist_ok=True);open(O+path,'w',encoding='utf8').write(s)
+    os.makedirs(os.path.dirname(O+path) or '.',exist_ok=True)
+    norm=lambda x:re.sub(r'\?v=[0-9a-z]+','',x)
+    try: old=open(O+path,encoding='utf8').read()
+    except OSError: old=None
+    if old is None or norm(old)!=norm(s): CHANGED.add(path)
+    open(O+path,'w',encoding='utf8').write(s)
 w('index.html',page('',('ELITE GAME$ | Монголын Roblox хамт олон, Mongolia Troll Tower','ELITE GAME$ | Mongolian Roblox community, Mongolia Troll Tower'),
  ('ELITE GAME$ (ELITE GAMES) нь Монголын Roblox хамт олон. Mongolia Troll Tower, Mongolia Hangout тоглоомын албан ёсны сайт: тоглогчийн тоо, баг, мэдээ. Үүсгэн байгуулагч eliteBX (DevNamedElite).','ELITE GAME$ (ELITE GAMES) is a Mongolian Roblox community. Official site of Mongolia Troll Tower and Mongolia Hangout: live player counts, team and news. Founded by eliteBX (DevNamedElite).'),
  INDEX,[WEB,ORG,PERSON]+VG))
@@ -333,9 +339,13 @@ w('invite/index.html',open(os.path.join(os.path.dirname(os.path.abspath(__file__
 # ---------------- sitemap ----------------
 import datetime
 TODAY=datetime.date.today().isoformat()
+# lastmod: хуудас өөрчлөгдөөгүй бол өмнөх огноог хадгална (үргэлж "өнөөдөр" гэвэл Google lastmod-ыг тоохоо болино)
+try: PREV=dict(re.findall(r'<loc>'+re.escape(D)+r'([^<]*)</loc>\s*<lastmod>([^<]+)</lastmod>',open(O+'sitemap.xml',encoding='utf8').read()))
+except OSError: PREV={}
+LM=lambda u:PREV[u] if u in PREV and (u or 'index.html').rstrip('/')+('/index.html' if u else '') not in CHANGED else TODAY
 SM=[('',  'weekly','1.0')]+[(g['slug']+'/','weekly','0.8') for g in GAMES]+[('terms/','monthly','0.3'),('privacy/','monthly','0.3')]
 w('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(
-  f'  <url>\n    <loc>{D}{u}</loc>\n    <lastmod>{TODAY}</lastmod>\n    <changefreq>{c}</changefreq>\n    <priority>{pr}</priority>\n  </url>\n' for u,c,pr in SM)+'</urlset>\n')
+  f'  <url>\n    <loc>{D}{u}</loc>\n    <lastmod>{LM(u)}</lastmod>\n    <changefreq>{c}</changefreq>\n    <priority>{pr}</priority>\n  </url>\n' for u,c,pr in SM)+'</urlset>\n')
 w('assets/en.js','window.EN='+json.dumps(EN,ensure_ascii=False)+';\n')
 os.path.exists(O+'news.json') or w('news.json',json.dumps({"_readme":"Мэдээ нэмэхдээ news жагсаалтад {\"date\":\"2026-11-01\",\"tag\":\"Шинэ\",\"tag_en\":\"New\",\"game\":\"Mongolia Troll Tower\",\"title\":\"...\",\"title_en\":\"...\",\"text\":\"...\",\"text_en\":\"...\",\"link\":\"https://...\",\"linkText\":\"Дэлгэрэнгүй\",\"linkText_en\":\"Details\"} хэлбэрээр нэм.","news":[]},ensure_ascii=False,indent=2)+'\n')
 print('built',len(EN),'strings')
