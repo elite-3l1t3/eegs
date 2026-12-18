@@ -95,8 +95,8 @@ const ids=[...new Set(need)],q=i=>J(`${W}/thumbnails/v1/users/avatar-headshot?us
 show=r=>(r.data||[]).forEach(x=>{if(x.state!=='Completed'||!x.imageUrl)return;
 try{localStorage.setItem('av3:'+x.targetId,JSON.stringify({s:x.imageUrl,t:now}))}catch(e){}
 els.filter(a=>a.dataset.uid===String(x.targetId)).forEach(a=>put(a,x.imageUrl))});
-// нэг хүсэлтээр; хуучин Worker олон id хүлээж авахгүй (400) бол нэг нэгээр нь
-q(ids).then(show).catch(e=>{if(e.message!=='redirect'&&ids.length>1)ids.forEach(i=>q([i]).then(show).catch(()=>{}))})})();
+// нэг нэгээр нь (зэрэг): ажиллаж буй Worker олон id-тай хүсэлтийг 400 гэж буцаадаг тул консолд алдаа гаргахгүйн тулд
+ids.forEach(i=>q([i]).then(show).catch(()=>{}))})();
 
 /* ---- мэдээ (news.json) ---- */
 let NW=[];const pick=(o,k)=>(L==='en'&&o[k+'_en'])||o[k]||'';

@@ -136,21 +136,21 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const app = $('#app');
 function shell() {
   app.innerHTML = `
-<header class="tb">
+<header class="tb"><h1 class="vh">${esc(className())} · ${L('Суудал солих', 'Seat shuffle')}</h1>
   <a class="brand" href="${ROOT}"><img src="${ROOT}assets/img/logo-mark.webp" width="36" height="37" alt=""><span><b>${esc(className())}</b><small>${L('Суудал солих', 'Seat shuffle')}</small></span></a>
   <div class="stats" id="stats"></div>
   <div class="tools">
-    <button class="ib" type="button" data-a="cam">${I('cam')}<span>${L('Камер', 'Camera')}</span></button>
-    <button class="ib" type="button" data-a="roster">${I('users')}<span>${L('Сурагчид', 'Students')}</span></button>
-    <button class="ib" type="button" data-a="set">${I('set')}<span>${L('Тохиргоо', 'Settings')}</span></button>
+    <button class="ib" type="button" data-a="cam" aria-label="${L('Камер', 'Camera')}">${I('cam')}<span>${L('Камер', 'Camera')}</span></button>
+    <button class="ib" type="button" data-a="roster" aria-label="${L('Сурагчид', 'Students')}">${I('users')}<span>${L('Сурагчид', 'Students')}</span></button>
+    <button class="ib" type="button" data-a="set" aria-label="${L('Тохиргоо', 'Settings')}">${I('set')}<span>${L('Тохиргоо', 'Settings')}</span></button>
     <button class="ib sq" type="button" data-a="fs" aria-label="${L('Бүтэн дэлгэц', 'Full screen')}">${I(d.fullscreenElement ? 'fsx' : 'fs')}</button>
-    <button class="ib sq lang" type="button" data-a="lang" aria-label="${EN ? 'Монгол хэл рүү шилжих' : 'Switch to English'}">${EN ? 'MN' : 'EN'}</button>
+    <button class="ib sq lang" type="button" data-a="lang" aria-label="${EN ? 'MN - Монгол хэл рүү шилжих' : 'EN - Switch to English'}">${EN ? 'MN' : 'EN'}</button>
   </div>
 </header>
 <main class="stage"><div class="room" id="room"></div></main>
 <footer class="ab" id="ab"></footer>
 <div class="scrim" id="scrim" hidden></div>
-<aside class="sheet" id="sheet" aria-modal="true" role="dialog" hidden></aside>
+<div class="sheet" id="sheet" aria-modal="true" role="dialog" aria-labelledby="shT" hidden></div>
 <section class="cam" id="cam" role="dialog" aria-modal="true" aria-label="${L('Камераар бүртгэх', 'Register with camera')}" hidden></section>
 <div class="modal" id="modal" hidden></div>
 <p class="toast" id="toast" role="status" aria-live="polite"></p>`;
@@ -293,7 +293,7 @@ function status() {
   else if (n > seats) hint = `<span class="bad">${L(`Суудал хүрэлцэхгүй байна: ${n} сурагч, ${seats} суудал. Тохиргооноос ширээ нэмнэ үү.`, `Not enough seats: ${n} students, ${seats} seats. Add desks in Settings.`)}</span>`;
   else if (loose) hint = L(`${loose} сурагч суудалгүй байна. "Суудал солих" дарна уу.`, `${loose} students have no seat. Press "Shuffle seats".`);
   else if (S.last) hint = L('Сүүлд сольсон: ', 'Last shuffle: ') + when(S.last);
-  ab.innerHTML = `<button class="btn ghost" type="button" data-a="undo"${S.undo ? '' : ' disabled'}>${I('undo')}<span>${L('Буцаах', 'Undo')}</span></button>
+  ab.innerHTML = `<button class="btn ghost" type="button" data-a="undo" aria-label="${L('Буцаах', 'Undo')}"${S.undo ? '' : ' disabled'}>${I('undo')}<span>${L('Буцаах', 'Undo')}</span></button>
 <p class="hint" role="status">${hint}</p>
 <div class="seg md" role="group" aria-label="${L('Солих хэлбэр', 'Shuffle style')}"><button type="button" data-a="mode-desk" aria-pressed="${S.opt.mode === 'desk'}">${L('Ширээ ширээгээр', 'Desk by desk')}</button><button type="button" data-a="mode-all" aria-pressed="${S.opt.mode === 'all'}">${L('Бүгд нэг дор', 'All at once')}</button></div>
 <button class="btn pri big" type="button" data-a="spin"${!n || n > seats ? ' disabled' : ''}>${I('spin')}<span>${L('Суудал солих', 'Shuffle seats')}</span></button>`;
@@ -302,7 +302,7 @@ function status() {
 function emptyState() {
   if ($('#empty') || !room) return;
   const e = d.createElement('div'); e.className = 'empty'; e.id = 'empty';
-  e.innerHTML = `<h1>${L('Суудлаа <span>сольцгооё!</span>', "Let's <span>shuffle seats!</span>")}</h1>
+  e.innerHTML = `<h2>${L('Суудлаа <span>сольцгооё!</span>', "Let's <span>shuffle seats!</span>")}</h2>
 <p>${L('Камерт бүх сурагч харагдахаар зогсоод зураг авна. Нүүр бүрийг олж бүртгээд, дараа нь суудлыг санамсаргүйгээр хуваарилна.', 'Stand so every student is in view of the camera and take a photo. Each face is found and registered, then seats are assigned at random.')}</p>
 <div class="row"><button class="btn pri big" type="button" data-a="cam">${I('cam')}<span>${L('Камераар бүртгэх', 'Register with camera')}</span></button>
 <button class="btn" type="button" data-a="bycount">${L('Камергүйгээр, тоогоор', 'Without camera, by number')}</button></div>
@@ -803,7 +803,7 @@ function closeSheet() {
   if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
 }
 app.addEventListener('pointerdown', e => { if (e.target.id === 'scrim') closeSheet(); });
-const head = t => `<div class="sh-h"><h2>${t}</h2><button class="ib sq" type="button" data-a="close" aria-label="${L('Хаах', 'Close')}">${I('x')}</button></div>`;
+const head = t => `<div class="sh-h"><h2 id="shT">${t}</h2><button class="ib sq" type="button" data-a="close" aria-label="${L('Хаах', 'Close')}">${I('x')}</button></div>`;
 
 function openRoster() {
   const n = S.st.length;
@@ -904,7 +904,7 @@ app.addEventListener('change', e => {
     save(); if (o.dataset.o === 'sound' && o.checked) blip(0, 880, .12, .05, 'sine');
     return;
   }
-  if (e.target.matches('[data-cname]')) { S.opt.name = e.target.value.trim().slice(0, 24); save(); const b = $('.brand b'); if (b) b.textContent = className(); d.title = className() + L(' · Суудал солих | ELITE GAME$', ' · Seat shuffle | ELITE GAME$'); return; }
+  if (e.target.matches('[data-cname]')) { S.opt.name = e.target.value.trim().slice(0, 24); save(); const b = $('.brand b'); if (b) b.textContent = className(); d.title = className() + L(' · Суудал солих | ELITE GAME$', ' · Seat shuffle | ELITE GAME$'); const h = $('.tb h1'); if (h) h.textContent = className() + L(' · Суудал солих', ' · Seat shuffle'); return; }
   const inp = e.target.closest('.roster input, [data-name]');
   if (inp) {
     const id = inp.dataset.name || inp.closest('li').dataset.id, s = byId(id); if (!s) return;
@@ -931,7 +931,7 @@ async function byCount() {
 let modalRes = null;
 function ask(html, ok, init) {
   const m = $('#modal');
-  m.innerHTML = `<div class="box" role="alertdialog" aria-modal="true"><div class="msg">${html.startsWith('<') ? html : `<p>${html}</p>`}</div><div class="row"><button class="btn" type="button" data-m="0">${L('Болих', 'Cancel')}</button><button class="btn pri" type="button" data-m="1">${ok}</button></div></div>`;
+  m.innerHTML = `<div class="box" role="alertdialog" aria-modal="true" aria-labelledby="mMsg"><div class="msg" id="mMsg">${html.startsWith('<') ? html : `<p>${html}</p>`}</div><div class="row"><button class="btn" type="button" data-m="0">${L('Болих', 'Cancel')}</button><button class="btn pri" type="button" data-m="1">${ok}</button></div></div>`;
   m.hidden = false; if (init) init(m.firstElementChild);
   $('[data-m="1"]', m).focus();
   return new Promise(r => { modalRes = r; });
@@ -973,7 +973,7 @@ function detect(bmp, maxW, whole, rot) {
 
 function camShell() {
   const c = $('#cam');
-  c.innerHTML = `<div class="cam-h"><button class="ib sq" type="button" data-c="close" aria-label="${L('Хаах', 'Close')}">${I('back')}</button><h2>${L('Камераар бүртгэх', 'Register with camera')}</h2><span class="chip big" id="camN"></span><button class="ib" type="button" data-c="mirror" aria-pressed="false">${I('mirror')}<span>${L('Толин тусгал', 'Mirror')}</span></button><button class="ib" type="button" data-c="rot" aria-pressed="${!!S.cam.rot}">${I('rot')}<span>${L('Доош нь эргүүлэх', 'Turn upside down')}</span></button><select id="camSel" aria-label="${L('Камер сонгох', 'Choose camera')}" hidden></select></div>
+  c.innerHTML = `<div class="cam-h"><button class="ib sq" type="button" data-c="close" aria-label="${L('Хаах', 'Close')}">${I('back')}</button><h2>${L('Камераар бүртгэх', 'Register with camera')}</h2><span class="chip big" id="camN"></span><button class="ib" type="button" data-c="mirror" aria-label="${L('Толин тусгал', 'Mirror')}" aria-pressed="false">${I('mirror')}<span>${L('Толин тусгал', 'Mirror')}</span></button><button class="ib" type="button" data-c="rot" aria-label="${L('Доош нь эргүүлэх', 'Turn upside down')}" aria-pressed="${!!S.cam.rot}">${I('rot')}<span>${L('Доош нь эргүүлэх', 'Turn upside down')}</span></button><select id="camSel" aria-label="${L('Камер сонгох', 'Choose camera')}" hidden></select></div>
 <div class="cam-v" id="camV"><div class="mir" id="mir"><video id="vid" playsinline muted autoplay></video><canvas id="ov"></canvas></div><div class="cd" id="cd" aria-live="assertive"></div><div class="flash" id="flash"></div><div class="cam-m" id="camM"></div></div>
 <div class="cam-f" id="camF"></div>`;
 }
