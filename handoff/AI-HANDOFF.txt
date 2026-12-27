@@ -80,7 +80,10 @@ Live data (all through the Worker, section 6), one scheduler "tick":
   every 10 s while the tab is visible: GET /groups/v1/groups/35654822 (members) + GET /games/v1/games?universeIds=<data-uids>
   on errors: retry after 10, 20, 40, 60 s; paused while the tab is hidden; runs again on "online".
   Each request: 8 s timeout, redirect:'manual' (a redirect means Cloudflare Access is blocking the Worker; a console warning says so).
-  #lst/#lsm status line: "Шууд · HH:MM:SS-д шинэчлэгдсэн" / error text. Shown on the home page and every game page.
+  #lst status line: #lsm = state text (role=status, written only when the state changes), #lsu = time, #lsb = 10 s progress bar.
+  The 10 s are counted from the START of each request, with one timer only. The games request decides "Live": if it fails the
+  line says so even when the members request worked. Retry after 10, 20, then every 30 s. Roblox itself changes "playing"
+  less often than every 10 s, so the number can stay the same for several refreshes. Shown on the home page and every game page.
   #sm members, #sp total playing, #sv total visits.
   li[data-p=PLACEID] cards: every .pl (card text + image pill) = playing, .vs visits, .fv favorites; .lv and .pill are hidden until data arrives;
   card gets class "hot" when someone is playing.
@@ -175,6 +178,8 @@ Shuffle styles (footer toggle, saved): "Ширээ ширээгээр" (default)
 in RANDOM order (a light hops over the remaining desks and stops on the drawn one), gets slot-machine reels (one per seat; the last reel spins longest and nearly passes before snapping back),
 winners fly to the desk (with more than 10 desks the middle ones run at double speed and overlap); Pause and "Үлдсэнийг шууд суулгах" (seat the rest now) buttons. "Бүгд нэг дор" - the spinning wheel.
 Look: bright, warm cartoon style (Nunito font, thick outlines, hard shadows), separate from the main site. 5 colour themes.
+Side view (Settings: "Хажуу харагдац"): room turned 90 degrees, board on the left, seats about twice as big with 12 rows. Off by
+default, but used automatically when the normal view would make seats smaller than 26 px (phone held sideways).
 Customizable in Settings: class name, colour theme, columns ("салаа") each with its own desk count and seats per desk
 (default 10Б layout: 31 students, 3 columns with 10, 12, 10 single desks; an old saved 5/7/5 x 2 default is
 migrated to it, any other saved layout is kept), single seats can be closed, class size, spin speed, rules, sound.

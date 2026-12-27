@@ -617,7 +617,7 @@ $('#accept').addEventListener('click', async () => {
 
 // нөхцөлийг эцэс хүртэл уншсан эсэх
 const doc = $('#doc'), boxes = ['#c1', '#c2', '#c3'].map(s => $(s)), sign = $('#sign'), agreeBtn = $('#agreeBtn'), note = $('#agreeNote');
-let readAll = false, maxPct = 0;
+let readAll = false, maxPct = 0, sent = false;
 function onRead() {
   const h = doc.scrollHeight - doc.clientHeight;
   const pct = h <= 2 ? 1 : Math.min(1, doc.scrollTop / h);
@@ -651,8 +651,9 @@ function refCode(s) { let h = 2166136261; for (const ch of s) { h ^= ch.codePoin
 // зөвшөөрч нэгдэх
 $('#agree').addEventListener('submit', async e => {
   e.preventDefault();
+  if (sent) return;
   upd(); if (agreeBtn.disabled) return;
-  agreeBtn.disabled = true;
+  sent = true; agreeBtn.disabled = true;
   const now = new Date(), when = `${DAY} ${p2d(now.getHours())}:${p2d(now.getMinutes())}`, sg = sign.value.trim().replace(/\s+/g, ' ');
   const code = `EG-${TM.code}-${refCode([NAME, sg, TM.ver, now.toISOString()].join('|'))}`;
   $('#conf').textContent = `ELITE GAME$ ${TM.en} - гишүүнчлэлийн нөхцөл зөвшөөрөв\nНэр: ${NAME}\nГарын үсэг: ${sg}\nНөхцөлийн хувилбар: ${TM.ver}\nОгноо: ${when}\nЛавлах код: ${code}`;

@@ -152,6 +152,7 @@ h3.sub{margin:0 0 6px;font:800 1.3rem var(--f)}
 .lst{display:flex;align-items:center;gap:10px;margin:14px 0 0;color:var(--mut);font-size:.9rem;font-variant-numeric:tabular-nums}
 .lst i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--mut);opacity:.6}
 .lst.ok i{background:#4ade80;opacity:1;box-shadow:0 0 0 0 rgba(74,222,128,.6);animation:ring 2s ease-out infinite}
+.lsb{flex:none;width:44px;height:3px;border-radius:2px;background:rgba(120,190,255,.18);overflow:hidden}.lsb b{display:block;height:100%;background:var(--c2);transform:scaleX(0);transform-origin:0 50%}.lst:not(.ok) .lsb{display:none}
 .lst.bad{color:#ffc58a}.lst.bad i{background:#ff9b4a;opacity:1}
 @keyframes ring{to{box-shadow:0 0 0 8px rgba(74,222,128,0)}}
 .shot{position:relative;overflow:hidden;aspect-ratio:16/9;background:linear-gradient(135deg,var(--bg2),#06101f);clip-path:var(--cp)}
