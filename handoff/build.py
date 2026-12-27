@@ -2,7 +2,7 @@
 # Generates index.html, 4 game pages, terms/, privacy/, 404.html, assets/en.js. news.json is created only if missing.
 import html,json,os,re,sys
 O=(sys.argv[1] if len(sys.argv)>1 else '.').rstrip('/')+'/';D='https://eegs.blog/'
-V='20261218a'  # asset version: change it when app.css / app.js / en.js change so browsers fetch the new files
+V='20261227a'  # asset version: change it when app.css / app.js / en.js change so browsers fetch the new files
 EN={}
 def t(m,e):
     k=m.strip()
@@ -114,7 +114,7 @@ def btn_play(g,cls='pri'):
     return f'<a class="btn {cls}" href="{g["url"]}" target="_blank" rel="noopener" aria-label="{a(t("%s тоглох"%g["name"],"Play %s"%g["name"]))}">{t("Тоглох","Play")}</a>'
 def live_st(extra=''):
     # live connection status line; app.js fills #lsm
-    return f'<p class="lst{extra}" id="lst" role="status"><i aria-hidden="true"></i><span id="lsm">{t("Roblox-оос мэдээлэл авч байна...","Getting data from Roblox...")}</span></p>'
+    return f'<p class="lst{extra}" id="lst"><i aria-hidden="true"></i><span id="lsm" role="status">{t("Roblox-оос мэдээлэл авч байна...","Getting data from Roblox...")}</span><span id="lsu" aria-hidden="true" data-nt></span><span class="lsb" aria-hidden="true"><b id="lsb"></b></span></p>'
 def pill():
     return f'<span class="pill" hidden><i aria-hidden="true"></i><b class="pl">0</b> <span>{t("онлайн","online")}</span></span>'
 def lv():
@@ -276,7 +276,7 @@ for p,ti,tie,de,dee in [('terms','Үйлчилгээний нөхцөл | ELITE 
 
 # ---------------- 404 ----------------
 P404='''<!DOCTYPE html><html lang="mn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>404 | Энд юу ч байхгүй | ELITE GAME$</title><meta name="robots" content="noindex"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#050b16"><link rel="icon" href="https://eegs.blog/assets/img/favicon-32.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://eegs.blog/assets/app.css?v=__V__">
-<style>body{display:grid;min-height:100vh;place-items:center;padding:24px 0}.nf{max-width:640px}.nf h1{font-size:clamp(4rem,22vw,8rem);margin:0 0 8px}.nf p{color:var(--mut);margin:0 0 6px}.nf canvas{width:100%;height:auto;display:block;margin-top:26px;background:rgba(8,20,40,.85);clip-path:var(--cp)}</style></head>
+<style>body{display:grid;min-height:100vh;place-items:center;padding:24px 0}.nf{max-width:640px}.nf h1{font-size:clamp(4rem,22vw,8rem);margin:0 0 8px}.nf p{color:var(--mut);margin:0 0 6px}.nf{touch-action:manipulation;user-select:none;-webkit-user-select:none}.nf canvas{width:100%;height:auto;display:block;margin-top:26px;background:rgba(8,20,40,.85);clip-path:var(--cp)}</style></head>
 <body><div class="bgfx" aria-hidden="true"><i></i><i></i></div><main class="wrap nf"><h1><span class="ln"><span>404</span></span></h1>
 <p data-en="Nothing here. The page or address you were looking for was not found.">Энд юу ч байхгүй. Таны хайсан хуудас эсвэл хаяг олдсонгүй.</p>
 <div class="actions"><a class="btn pri" href="https://eegs.blog/" data-en="Back to home">Нүүр хуудас руу буцах</a></div>
@@ -302,14 +302,15 @@ if(im.complete&&im.naturalWidth)c.drawImage(im,PX,GY-26-s.y,25,26);else{c.fillSt
 c.fillStyle='#9db4cc';c.font='700 11px "Exo 2",sans-serif';c.textAlign='right';c.fillText('SCORE '+Math.floor(s.t/6)+'   BEST '+best,W-8,16);
 c.textAlign='center';c.fillStyle='#eaf6ff';c.font='800 14px "Exo 2",sans-serif';if(s.over)c.fillText('GAME OVER - SPACE / TAP',W/2,56);else if(!s.run)c.fillText('SPACE / TAP',W/2,56)}
 document.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump()}});
-cv.addEventListener('pointerdown',e=>{e.preventDefault();jump()});
+// "дэлгэцээ товшино": зурган дээр биш, хаана ч товшсон ажиллана (холбоосоос бусад)
+document.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('a'))return;jump()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){s.run=0;s.over=0;draw()}});draw()})();
 </script></body></html>'''.replace('__V__',V)
 w('404.html',P404)
 # ---------------- 10bangi: ангийн суудал солих апп (eegs.blog/10bangi) ----------------
 # Тусдаа бүтэн дэлгэцийн апп. Бүх зүйл assets/10b/ дотор (app.js, app.css, det.js нүүр илрүүлэгч, YuNet загвар, ONNX Runtime).
 # Хайлтад гаргахгүй (noindex), sitemap-д оруулахгүй.
-V10='20261218e'
+V10='20261227b'
 w('10bangi/index.html',f'''<!DOCTYPE html>
 <html lang="mn" data-root="../" data-v="{V10}">
 <head>

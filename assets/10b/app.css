@@ -146,6 +146,15 @@ noscript p{padding:2rem;text-align:center}
 .busy .tb .ib{pointer-events:none;opacity:.5}
 @media(max-width:700px){.ab{flex-wrap:wrap;gap:.5rem}.ab .hint{order:-1;flex-basis:100%}.ab .btn.big{flex:1;padding:0 1.2rem;font-size:1.15rem;min-height:3.8rem}.ab .btn.ghost span{display:none}.ab .seg.md{order:-1;flex-basis:100%}.ab .seg.md button{flex:1;justify-content:center;text-align:center}.empty{inset:6% 3% auto;padding:1.2rem}.empty h2{font-size:1.8rem}.brand small{display:none}.board{left:10%;right:10%}}
 
+/* хажуу харагдац: самбар зүүн талд */
+.room.side .board{left:0;right:auto;top:15%;bottom:15%;border-radius:0 1rem 1rem 0;border:.35rem solid var(--wood);border-left:0}
+.room.side .board span{writing-mode:vertical-rl;transform:rotate(180deg)}
+.coln{position:absolute;left:0;top:0;color:var(--mut);font-weight:800;font-size:calc(var(--s)*.2);line-height:1}
+.reveal.over{min-width:min(13rem,92%)}
+/* намхан дэлгэц (хэвтээ утас) */
+@media(max-height:500px){.tb{padding-block:.3rem}.tools .ib{min-height:2.5rem}.stage{padding-top:.4rem}.ab{flex-wrap:nowrap;padding-block:.5rem .6rem;gap:.6rem}.ab .hint{order:0;flex:1;font-size:.85rem;line-height:1.2}.ab .seg.md{order:0;flex:none}.ab .seg.md button{min-height:2.5rem;font-size:.85rem}.ab .btn{min-height:2.6rem}.ab .btn.big{flex:none;min-height:2.8rem;font-size:1.05rem;padding:0 1.1rem}
+.empty{inset:3% 4% auto;max-height:94%;overflow:auto;padding:.7rem 1rem;gap:.25rem}.empty h2{font-size:1.4rem}.empty p{font-size:.85rem}.empty .row{margin:.4rem 0 .2rem;gap:.6rem}.empty .btn{min-height:2.8rem;font-size:1rem;padding:0 1rem}}
+
 /* хажуугийн самбар */
 .scrim{position:fixed;inset:0;z-index:30;background:rgba(43,35,64,.35);opacity:0;transition:opacity .25s}
 .scrim.on{opacity:1}

@@ -53,10 +53,18 @@ const LJ=u=>J(u,{cache:'no-store'},8000);
 const hm=x=>new Date(x).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
 function lst(){const p=$('#lst'),m=$('#lsm');if(!p||!m)return;
 p.classList.toggle('ok',LIVE===1);p.classList.toggle('bad',LIVE===2);
-m.textContent=LIVE===1?t('Шууд · '+hm(LAST)+'-д шинэчлэгдсэн','Live · updated at '+hm(LAST)):
+const s=LIVE===1?t('Шууд, 10 секунд тутам шинэчлэгдэнэ','Live, updates every 10 seconds'):
 LIVE===2?(LAST?t('Холболт тасарлаа. '+hm(LAST)+'-ийн мэдээлэл харагдаж байна, дахин оролдож байна...','Connection lost. Showing data from '+hm(LAST)+', retrying...'):t('Roblox-оос мэдээлэл авч чадсангүй. Дахин оролдож байна...','Could not get data from Roblox. Retrying...')):
-t('Roblox-оос мэдээлэл авч байна...','Getting data from Roblox...')}
-function upd(){const ul=$('#ul');if(!ul||!GD)return;ul.textContent='';
+t('Roblox-оос мэдээлэл авч байна...','Getting data from Roblox...');
+// төлөв өөрчлөгдөхөд л бичнэ: дэлгэц уншигч 10 секунд тутам давтаж уншихгүй. Цаг нь тусдаа, уншигдахгүй
+if(m.textContent!==s)m.textContent=s;const u=$('#lsu');if(u)u.textContent=LIVE===1?hm(LAST):''}
+// дараагийн шинэчлэлт хүртэлх явцын зураас
+let BAR=null;function bar(ms){const b=$('#lsb');if(!b||rm||!b.animate)return;if(BAR)BAR.cancel();BAR=null;
+if(ms)BAR=b.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:ms,fill:'both'})}
+let UPK='';
+function upd(){const ul=$('#ul');if(!ul||!GD)return;
+// жагсаалт өөрчлөгдөөгүй бол дахин зурахгүй: холбоос дээрх фокус, hover алдагдахгүй
+const k=L+new Date().toDateString()+GD.map(x=>x.id+x.updated+x.name).join();if(k===UPK)return;UPK=k;ul.textContent='';
 [...GD].sort((a,b)=>new Date(b.updated)-new Date(a.updated)).forEach(x=>{const dd=Math.max(0,Math.floor((Date.now()-new Date(x.updated))/864e5)),li=E('li'),a=E('a','',nm(x));
 a.href='https://www.roblox.com/games/'+x.rootPlaceId;a.target='_blank';a.rel='noopener';
 li.append(a,E('span','',dd?t(dd+' өдрийн өмнө',dd+(dd===1?' day ago':' days ago')):t('өнөөдөр','today')));ul.append(li)});$('#uw').hidden=false}
@@ -72,17 +80,21 @@ const games=()=>(UIDS?Promise.resolve(UIDS):LJ(`${W}/games/v2/groups/${G}/games?
 .then(i=>LJ(`${W}/games/v1/games?universeIds=${i}`)).then(r=>{if(!r||!Array.isArray(r.data))throw new Error('data');GD=r.data;paint()});
 const mem=()=>LJ(`${W}/groups/v1/groups/${G}`).then(r=>{if(typeof r.memberCount!=='number')throw new Error('data');num($('#sm'),r.memberCount)});
 const NEED_M=!!$('#sm'),NEED_G=!!($('#sp')||$('[data-page]'));
-let timer=0,running=0;
-async function tick(){if(running)return;running=1;clearTimeout(timer);
-const jobs=[];if(NEED_M)jobs.push(mem());if(NEED_G)jobs.push(games());
-const rs=await Promise.allSettled(jobs);running=0;
-if(rs.some(r=>r.status==='fulfilled')){LIVE=1;LAST=Date.now();FAILS=0}else{LIVE=2;FAILS++;
+// Яг 10 секунд тутам (хүсэлт ЭХЭЛСЭН үеэс тоолно). Таймер үргэлж ганц.
+const EVERY=10000;let timer=0,running=0,T0=0;
+const next=ms=>{clearTimeout(timer);timer=0;if(d.hidden)return;ms=Math.max(500,ms);timer=setTimeout(tick,ms);bar(LIVE===1?ms:0)};
+async function tick(){if(running)return;running=1;clearTimeout(timer);T0=Date.now();
+// тоглоомын мэдээлэл нь гол: тэр татагдаагүй бол гишүүдийн тоо ирсэн ч "Шууд" гэж харуулахгүй
+if(NEED_G&&NEED_M)mem().catch(()=>{});
+let ok=1;try{await(NEED_G?games():mem())}catch(e){ok=0}
+running=0;
+if(ok){LIVE=1;LAST=Date.now();FAILS=0}else{LIVE=2;FAILS++;
 if(BLOCKED&&FAILS===1)console.warn('[ELITE GAME$] Worker хүсэлт redirect хийгдлээ. Cloudflare дээр Worker-ийн workers.dev хаягийн Cloudflare Access-ийг унтраана уу.')}
 lst();
-// амжилттай үед 10 сек, алдаатай үед 10→20→40→60 сек
-const ms=LIVE===1?10000:Math.min(60000,10000*2**Math.min(FAILS-1,3));
-if(!d.hidden)timer=setTimeout(tick,ms)}
-if(NEED_M||NEED_G){tick();d.addEventListener('visibilitychange',()=>{if(d.hidden)clearTimeout(timer);else if(Date.now()-LAST>5000)tick();else timer=setTimeout(tick,10000)});
+// алдаатай үед 10→20→30 сек
+next((ok?EVERY:Math.min(30000,EVERY*FAILS))-(Date.now()-T0))}
+if(NEED_M||NEED_G){tick();d.addEventListener('visibilitychange',()=>{if(d.hidden){clearTimeout(timer);bar(0)}else if(!running)next(EVERY-(Date.now()-T0))});
+addEventListener('offline',()=>{LIVE=2;bar(0);lst()});
 addEventListener('online',tick)}
 
 /* ---- багийн avatar (нэг хүсэлтээр, 24 цаг хадгална) ---- */
