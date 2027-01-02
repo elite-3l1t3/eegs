@@ -1,8 +1,9 @@
 # ELITE GAME$ site generator.  Usage (from the repo root):  python3 handoff/build.py .
 # Generates index.html, 4 game pages, terms/, privacy/, 404.html, assets/en.js. news.json is created only if missing.
-import html,json,os,re,sys
+import datetime,html,json,os,re,sys
+YEAR=datetime.date.today().year  # footer-ийн © он: build хийх бүрт шинэчлэгдэнэ
 O=(sys.argv[1] if len(sys.argv)>1 else '.').rstrip('/')+'/';D='https://eegs.blog/'
-V='20261227a'  # asset version: change it when app.css / app.js / en.js change so browsers fetch the new files
+V='20270102a'  # asset version: change it when app.css / app.js / en.js change so browsers fetch the new files
 EN={}
 def t(m,e):
     k=m.strip()
@@ -60,7 +61,7 @@ def header(r):
 <nav aria-label="{a(t('Үндсэн цэс','Main menu'))}">{nav}</nav>
 <div class="hr"><button class="lang" id="lang" type="button" data-nt>EN</button><a class="btn pri" href="{DISC}" target="_blank" rel="noopener">Discord</a></div></div></header>'''
 def footer(r):
-    return f'''<footer><div class="wrap"><p>{t('© 2026 ELITE GAME$. Албан ёсны вэбсайт. Roblox нь Roblox Corporation-ийн барааны тэмдэг бөгөөд энэ сайт тэдэнтэй холбоогүй.','© 2026 ELITE GAME$. Official website. Roblox is a trademark of Roblox Corporation and this site is not affiliated with it.')}</p>
+    return f'''<footer><div class="wrap"><p>{t(f'© {YEAR} ELITE GAME$. Албан ёсны вэбсайт. Roblox нь Roblox Corporation-ийн барааны тэмдэг бөгөөд энэ сайт тэдэнтэй холбоогүй.',f'© {YEAR} ELITE GAME$. Official website. Roblox is a trademark of Roblox Corporation and this site is not affiliated with it.')}</p>
 <p><a href="{r}terms/">{t('Үйлчилгээний нөхцөл','Terms of Service')}</a> {t('ба','and')} <a href="{r}privacy/">{t('Нууцлалын бодлого','Privacy Policy')}</a></p></div></footer>'''
 def page(slug,ti,de,inner,ld,r='',main=''):
     ti=t(*ti);de=t(*de)
@@ -338,7 +339,6 @@ w('10bangi/index.html',f'''<!DOCTYPE html>
 # Эх файл: handoff/invite.html (дан HTML, CSS/JS дотроо). ?Kaizo гэх мэтээр нэрийг URL-аас уншина. noindex, sitemap-д ороогүй.
 w('invite/index.html',open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'invite.html'),encoding='utf-8').read())
 # ---------------- sitemap ----------------
-import datetime
 TODAY=datetime.date.today().isoformat()
 # lastmod: хуудас өөрчлөгдөөгүй бол өмнөх огноог хадгална (үргэлж "өнөөдөр" гэвэл Google lastmod-ыг тоохоо болино)
 try: PREV=dict(re.findall(r'<loc>'+re.escape(D)+r'([^<]*)</loc>\s*<lastmod>([^<]+)</lastmod>',open(O+'sitemap.xml',encoding='utf8').read()))
